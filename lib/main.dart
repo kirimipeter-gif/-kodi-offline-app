@@ -1,0 +1,336 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:crypto/crypto.dart';
+import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+import 'package:sqflite/sqflite.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:uuid/uuid.dart';
+
+const orange = Color(0xFFF47B20);
+const categories = [
+  'Houses, Rooms & Apartments', 'Hostels & Student Accommodation',
+  'Shops & Business Premises', 'Offices & Workspaces',
+  'Plots & Agricultural Land', 'Godowns & Storage Spaces',
+  'Event & Conference Venues', 'Leisure & Recreation Spaces'
+];
+const counties = [
+  'Mombasa','Kwale','Kilifi','Tana River','Lamu','Taita-Taveta','Garissa','Wajir','Mandera','Marsabit','Isiolo','Meru','Tharaka-Nithi','Embu','Kitui','Machakos','Makueni','Nyandarua','Nyeri','Kirinyaga','Murang’a','Kiambu','Turkana','West Pokot','Samburu','Trans Nzoia','Uasin Gishu','Elgeyo-Marakwet','Nandi','Baringo','Laikipia','Nakuru','Narok','Kajiado','Kericho','Bomet','Kakamega','Vihiga','Bungoma','Busia','Siaya','Kisumu','Homa Bay','Migori','Kisii','Nyamira','Nairobi'
+];
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await LocalStore.instance.open();
+  runApp(const KodiApp());
+}
+
+class LocalStore {
+  LocalStore._();
+  static final instance = LocalStore._();
+  late Database db;
+  static const maxPhotos = 6;
+  static const maxDescriptionWords = 250;
+  static const maxListingDays = 30;
+  static const maxPromoDays = 14;
+
+  Future<void> open() async {
+    final base = await getApplicationDocumentsDirectory();
+    db = await openDatabase(p.join(base.path, 'kodi_local.db'), version: 3,
+      onCreate: (d, v) async {
+        await d.execute('''CREATE TABLE accounts(id TEXT PRIMARY KEY, name TEXT NOT NULL, phone TEXT NOT NULL, email TEXT NOT NULL UNIQUE, role TEXT NOT NULL, salt TEXT NOT NULL, pass_hash TEXT NOT NULL, created_at TEXT NOT NULL)''');
+        await d.execute('''CREATE TABLE listings(id TEXT PRIMARY KEY, owner_id TEXT NOT NULL, title TEXT NOT NULL, category TEXT NOT NULL, county TEXT NOT NULL, town TEXT NOT NULL, rent REAL NOT NULL, period TEXT NOT NULL, description TEXT NOT NULL, phone TEXT NOT NULL, photo TEXT, photos_json TEXT NOT NULL DEFAULT '[]', listing_days INTEGER NOT NULL DEFAULT 30, starts_at TEXT, expires_at TEXT, property_fingerprint TEXT, status TEXT NOT NULL, created_at TEXT NOT NULL)''');
+        await _createAdminTables(d);
+      },
+      onUpgrade: (d, oldVersion, newVersion) async {
+        if (oldVersion < 2) {
+          await _createAdminTables(d);
+          await d.update('listings', {'status': 'Approved'}, where: "status='Local preview'");
+        }
+        if (oldVersion < 3) {
+          await d.execute("ALTER TABLE listings ADD COLUMN photos_json TEXT NOT NULL DEFAULT '[]'");
+          await d.execute('ALTER TABLE listings ADD COLUMN listing_days INTEGER NOT NULL DEFAULT 30');
+          await d.execute('ALTER TABLE listings ADD COLUMN starts_at TEXT');
+          await d.execute('ALTER TABLE listings ADD COLUMN expires_at TEXT');
+          await d.execute('ALTER TABLE listings ADD COLUMN property_fingerprint TEXT');
+          await d.execute("UPDATE listings SET photos_json = CASE WHEN photo IS NULL THEN '[]' ELSE json_array(photo) END");
+          await d.execute("CREATE TABLE IF NOT EXISTS promo_campaign(id INTEGER PRIMARY KEY CHECK(id=1), enabled INTEGER NOT NULL DEFAULT 0, daily_rate REAL NOT NULL DEFAULT 0, starts_at TEXT, ends_at TEXT, max_days INTEGER NOT NULL DEFAULT 14)");
+        }
+      });
+  }
+
+  Future<void> _createAdminTables(DatabaseExecutor d) async {
+    await d.execute('''CREATE TABLE IF NOT EXISTS admin_credentials(id INTEGER PRIMARY KEY CHECK(id=1), username TEXT NOT NULL UNIQUE, salt TEXT NOT NULL, pass_hash TEXT NOT NULL, created_at TEXT NOT NULL)''');
+    await d.execute('''CREATE TABLE IF NOT EXISTS app_settings(setting_key TEXT PRIMARY KEY, setting_value TEXT NOT NULL)''');
+    await d.execute('''CREATE TABLE IF NOT EXISTS rate_history(id TEXT PRIMARY KEY, old_rate REAL NOT NULL, new_rate REAL NOT NULL, changed_at TEXT NOT NULL)''');
+    await d.insert('app_settings', {'setting_key':'daily_listing_rate','setting_value':'50'}, conflictAlgorithm: ConflictAlgorithm.ignore);
+    await d.execute('''CREATE TABLE IF NOT EXISTS promo_campaign(id INTEGER PRIMARY KEY CHECK(id=1), enabled INTEGER NOT NULL DEFAULT 0, daily_rate REAL NOT NULL DEFAULT 0, starts_at TEXT, ends_at TEXT, max_days INTEGER NOT NULL DEFAULT 14)''');
+  }
+
+  String hash(String password, String salt) => sha256.convert(utf8.encode('$salt:$password')).toString();
+  Future<void> register(String name, String phone, String email, String role, String password) async {
+    final salt = const Uuid().v4();
+    await db.insert('accounts', {'id': const Uuid().v4(), 'name': name, 'phone': phone, 'email': email.trim().toLowerCase(), 'role': role, 'salt': salt, 'pass_hash': hash(password, salt), 'created_at': DateTime.now().toIso8601String()});
+  }
+  Future<Map<String,Object?>?> login(String email, String password) async {
+    final rows = await db.query('accounts', where: 'email=?', whereArgs: [email.trim().toLowerCase()], limit: 1);
+    if (rows.isEmpty) return null;
+    final a = rows.first;
+    return hash(password, a['salt'] as String) == a['pass_hash'] ? a : null;
+  }
+  Future<List<Map<String,Object?>>> accounts() => db.query('accounts', orderBy: 'created_at DESC');
+  Future<bool> adminExists() async => (await db.query('admin_credentials', limit: 1)).isNotEmpty;
+  Future<void> createAdmin(String username, String password) async {
+    final salt = const Uuid().v4();
+    await db.insert('admin_credentials', {'id':1, 'username':username.trim(), 'salt':salt, 'pass_hash':hash(password,salt), 'created_at':DateTime.now().toIso8601String()});
+  }
+  Future<bool> adminLogin(String username, String password) async {
+    final rows = await db.query('admin_credentials', where:'username=?', whereArgs:[username.trim()], limit:1);
+    if (rows.isEmpty) return false;
+    final a=rows.first;
+    return hash(password,a['salt'] as String)==a['pass_hash'];
+  }
+  Future<Map<String,Object?>?> promo() async { final r=await db.query('promo_campaign',where:'id=1',limit:1); return r.isEmpty?null:r.first; }
+  Future<void> setPromo({required bool enabled, required double rate, required DateTime starts, required DateTime ends}) async {
+    final days=ends.difference(starts).inDays; if(days<1 || days>maxPromoDays) throw ArgumentError('Promotional campaign must be 1–14 days.');
+    await db.insert('promo_campaign', {'id':1,'enabled':enabled?1:0,'daily_rate':rate,'starts_at':starts.toIso8601String(),'ends_at':ends.toIso8601String(),'max_days':maxPromoDays}, conflictAlgorithm:ConflictAlgorithm.replace);
+  }
+  Future<double> effectiveRate() async { final c=await promo(); if(c!=null && c['enabled']==1 && c['starts_at']!=null && c['ends_at']!=null){final now=DateTime.now(); final a=DateTime.parse(c['starts_at'] as String), b=DateTime.parse(c['ends_at'] as String); if(!now.isBefore(a)&&!now.isAfter(b)) return (c['daily_rate'] as num).toDouble();} return dailyRate(); }
+  Future<double> dailyRate() async {
+    final rows=await db.query('app_settings',where:'setting_key=?',whereArgs:['daily_listing_rate'],limit:1);
+    return rows.isEmpty ? 50 : double.tryParse(rows.first['setting_value'] as String) ?? 50;
+  }
+  Future<void> setDailyRate(double value) async {
+    final old=await dailyRate();
+    await db.transaction((txn) async {
+      await txn.insert('rate_history', {'id':const Uuid().v4(),'old_rate':old,'new_rate':value,'changed_at':DateTime.now().toIso8601String()});
+      await txn.insert('app_settings', {'setting_key':'daily_listing_rate','setting_value':value.toStringAsFixed(2)}, conflictAlgorithm:ConflictAlgorithm.replace);
+    });
+  }
+  Future<List<Map<String,Object?>>> rateHistory() => db.query('rate_history',orderBy:'changed_at DESC');
+  Future<List<Map<String,Object?>>> listings({String? owner, String? query, String? category, String? county, bool allStatuses=false}) async {
+    final clauses = <String>[]; final args = <Object?>[];
+    if (owner != null) { clauses.add('owner_id=?'); args.add(owner); }
+    if (query != null && query.trim().isNotEmpty) { clauses.add('(title LIKE ? OR town LIKE ? OR description LIKE ?)'); final q='%${query.trim()}%'; args.addAll([q,q,q]); }
+    if (category != null && category.isNotEmpty) { clauses.add('category=?'); args.add(category); }
+    if (county != null && county.isNotEmpty) { clauses.add('county=?'); args.add(county); }
+    if (owner == null && !allStatuses) clauses.add("status='Approved'");
+    return db.query('listings', where: clauses.isEmpty ? null : clauses.join(' AND '), whereArgs: args.isEmpty ? null : args, orderBy: 'created_at DESC');
+  }
+  Future<void> saveListing(Map<String,Object?> row) async { await db.insert('listings', row, conflictAlgorithm: ConflictAlgorithm.replace); }
+  Future<void> updateStatus(String id, String status) async { await db.update('listings', {'status':status}, where:'id=?', whereArgs:[id]); }
+  Future<void> deleteListing(String id) async { await db.delete('listings', where:'id=?', whereArgs:[id]); }
+}
+
+class KodiApp extends StatefulWidget { const KodiApp({super.key}); @override State<KodiApp> createState()=>_KodiAppState(); }
+class _KodiAppState extends State<KodiApp> {
+  Map<String,Object?>? user;
+  @override Widget build(BuildContext context) => MaterialApp(debugShowCheckedModeBanner:false, title:'KODI.', theme:ThemeData(colorScheme:ColorScheme.fromSeed(seedColor:orange), scaffoldBackgroundColor:const Color(0xFFF7F7F7), appBarTheme:const AppBarTheme(backgroundColor:Colors.white, foregroundColor:Colors.black, elevation:0), useMaterial3:true), home:user==null ? AuthScreen(onLogin:(u)=>setState(()=>user=u)) : user!['role']=='Administrator' ? AdminScreen(onLogout:()=>setState(()=>user=null)) : MainScreen(user:user!, onLogout:()=>setState(()=>user=null), onSwitch:(u)=>setState(()=>user=u)));
+}
+
+class AuthScreen extends StatefulWidget { final ValueChanged<Map<String,Object?>> onLogin; const AuthScreen({super.key,required this.onLogin}); @override State<AuthScreen> createState()=>_AuthScreenState(); }
+class _AuthScreenState extends State<AuthScreen> {
+  bool register=false, busy=false; String role='Customer';
+  final name=TextEditingController(), phone=TextEditingController(), email=TextEditingController(), password=TextEditingController();
+  Future<void> submit() async {
+    if (email.text.trim().isEmpty || password.text.length<6 || (register && (name.text.trim().isEmpty || phone.text.trim().isEmpty))) { snack(context,'Complete all fields. Password must be at least 6 characters.'); return; }
+    setState(()=>busy=true);
+    try {
+      if(register) await LocalStore.instance.register(name.text.trim(),phone.text.trim(),email.text,role,password.text);
+      final u=await LocalStore.instance.login(email.text,password.text);
+      if(u==null) { snack(context,'Account not found or password is incorrect.'); }
+      else widget.onLogin(u);
+    } catch(e) { snack(context,'Could not save account. Check whether this email is already registered.'); }
+    if(mounted)setState(()=>busy=false);
+  }
+  Future<void> _openAdmin() async {
+    final result=await Navigator.push<Map<String,Object?>>(context,MaterialPageRoute(builder:(_)=>const AdminAccessScreen()));
+    if(result!=null) widget.onLogin(result);
+  }
+  @override Widget build(BuildContext context)=>Scaffold(body:SafeArea(child:Center(child:SingleChildScrollView(padding:const EdgeInsets.all(24),child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:440),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[const SizedBox(height:28),GestureDetector(onLongPress:_openAdmin,child:Image.asset('assets/kodi_logo.png',height:190,fit:BoxFit.contain)),const Text('RENT. FAST. EASY.',textAlign:TextAlign.center,style:TextStyle(fontWeight:FontWeight.bold,letterSpacing:2)),const SizedBox(height:36),Text(register?'Create your account':'Welcome to KODI.',style:const TextStyle(fontSize:25,fontWeight:FontWeight.bold)),const SizedBox(height:6),Text(register?'Join the direct-owner rental marketplace.':'Find your space directly from the owner.',style:const TextStyle(color:Colors.black54)),const SizedBox(height:22),if(register)...[TextField(controller:name,decoration:const InputDecoration(labelText:'Full name',border:OutlineInputBorder())),const SizedBox(height:12),TextField(controller:phone,keyboardType:TextInputType.phone,decoration:const InputDecoration(labelText:'Phone number',border:OutlineInputBorder())),const SizedBox(height:12),DropdownButtonFormField(value:role,decoration:const InputDecoration(labelText:'Account type',border:OutlineInputBorder()),items:['Customer','Owner'].map((x)=>DropdownMenuItem(value:x,child:Text(x))).toList(),onChanged:(v)=>setState(()=>role=v??'Customer')),const SizedBox(height:12)],TextField(controller:email,keyboardType:TextInputType.emailAddress,decoration:const InputDecoration(labelText:'Email address',border:OutlineInputBorder())),const SizedBox(height:12),TextField(controller:password,obscureText:true,decoration:const InputDecoration(labelText:'Password (minimum 6 characters)',border:OutlineInputBorder())),const SizedBox(height:20),FilledButton(style:FilledButton.styleFrom(backgroundColor:orange,padding:const EdgeInsets.all(16)),onPressed:busy?null:submit,child:Text(busy?'Please wait...':register?'Create account':'Log in')),TextButton(onPressed:()=>setState(()=>register=!register),child:Text(register?'Already have an account? Log in':'New to KODI.? Create an account')),const SizedBox(height:12),const Text('Offline mode • Accounts and listings stay on this device',textAlign:TextAlign.center,style:TextStyle(color:Colors.black45,fontSize:12))]))))));
+}
+
+class AdminAccessScreen extends StatefulWidget { const AdminAccessScreen({super.key}); @override State<AdminAccessScreen> createState()=>_AdminAccessScreenState(); }
+class _AdminAccessScreenState extends State<AdminAccessScreen> {
+  final username=TextEditingController(), password=TextEditingController(), confirm=TextEditingController(); bool exists=false,loading=true,busy=false;
+  @override void initState(){super.initState();_load();}
+  Future<void> _load() async {exists=await LocalStore.instance.adminExists();if(mounted)setState(()=>loading=false);}
+  Future<void> _submit() async {
+    if(username.text.trim().isEmpty||password.text.length<10){snack(context,'Enter an admin username and a password of at least 10 characters.');return;}
+    setState(()=>busy=true);
+    if(!exists){if(password.text!=confirm.text){snack(context,'The passwords do not match.');setState(()=>busy=false);return;}try{await LocalStore.instance.createAdmin(username.text,password.text);if(mounted)Navigator.pop(context,{'id':'admin','name':'KODI Administrator','role':'Administrator'});}catch(e){snack(context,'Could not create administrator.');}}
+    else {final ok=await LocalStore.instance.adminLogin(username.text,password.text);if(ok&&mounted)Navigator.pop(context,{'id':'admin','name':'KODI Administrator','role':'Administrator'});else if(mounted)snack(context,'Administrator username or password is incorrect.');}
+    if(mounted)setState(()=>busy=false);
+  }
+  @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:const Text('Private administrator access')),body:loading?const Center(child:CircularProgressIndicator()):ListView(padding:const EdgeInsets.all(24),children:[const Icon(Icons.admin_panel_settings,size:54,color:orange),const SizedBox(height:12),Text(exists?'Administrator login':'Set up private administrator',style:const TextStyle(fontSize:23,fontWeight:FontWeight.bold),textAlign:TextAlign.center),const SizedBox(height:8),Text(exists?'This private area is not part of public registration.':'Create the KODI administrator account once on this device. Keep these credentials private.',textAlign:TextAlign.center),const SizedBox(height:24),TextField(controller:username,decoration:const InputDecoration(labelText:'Administrator username',border:OutlineInputBorder())),const SizedBox(height:12),TextField(controller:password,obscureText:true,decoration:const InputDecoration(labelText:'Password (minimum 10 characters)',border:OutlineInputBorder())),if(!exists)...[const SizedBox(height:12),TextField(controller:confirm,obscureText:true,decoration:const InputDecoration(labelText:'Confirm password',border:OutlineInputBorder()))],const SizedBox(height:20),FilledButton(style:FilledButton.styleFrom(backgroundColor:orange,padding:const EdgeInsets.all(15)),onPressed:busy?null:_submit,child:Text(busy?'Please wait...':exists?'Unlock admin dashboard':'Create administrator account'))]));
+}
+
+class AdminScreen extends StatefulWidget { final VoidCallback onLogout; const AdminScreen({super.key,required this.onLogout}); @override State<AdminScreen> createState()=>_AdminScreenState(); }
+class _AdminScreenState extends State<AdminScreen> {
+  int tab=0;
+  @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:const Text('KODI. Admin',style:TextStyle(color:orange,fontWeight:FontWeight.w900)),actions:[IconButton(tooltip:'Lock administrator',onPressed:widget.onLogout,icon:const Icon(Icons.lock))]),body:tab==0?_moderationPage():_ratesPage(),bottomNavigationBar:NavigationBar(selectedIndex:tab,onDestinationSelected:(v)=>setState(()=>tab=v),destinations:const [NavigationDestination(icon:Icon(Icons.fact_check_outlined),label:'Listings'),NavigationDestination(icon:Icon(Icons.payments_outlined),label:'Rates')]));
+  Widget _moderationPage() {
+    return FutureBuilder<List<Map<String, Object?>>>(
+      future: LocalStore.instance.listings(allStatuses: true),
+      builder: (context, snapshot) {
+        if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
+        final rows = snapshot.data!;
+        if (rows.isEmpty) return const Center(child: Text('No property listings have been submitted yet.'));
+        return ListView(
+          padding: const EdgeInsets.all(12),
+          children: [
+            const Padding(
+              padding: EdgeInsets.all(8),
+              child: Text('Review and manage property listings', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+            ),
+            ...rows.map((r) => Card(
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(r['title'] as String, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+                    Text('${r['town']}, ${r['county']} • ${r['category']}'),
+                    Text('Owner phone: ${r['phone']}'),
+                    Text('Status: ${r['status']}', style: const TextStyle(fontWeight: FontWeight.w600, color: orange)),
+                    Wrap(
+                      spacing: 8,
+                      children: [
+                        if (r['status'] != 'Approved') OutlinedButton(
+                          onPressed: () async { await LocalStore.instance.updateStatus(r['id'] as String, 'Approved'); setState(() {}); },
+                          child: const Text('Approve'),
+                        ),
+                        if (r['status'] != 'Suspended') OutlinedButton(
+                          onPressed: () async { await LocalStore.instance.updateStatus(r['id'] as String, 'Suspended'); setState(() {}); },
+                          child: const Text('Suspend'),
+                        ),
+                        if (r['status'] == 'Suspended') OutlinedButton(
+                          onPressed: () async { await LocalStore.instance.updateStatus(r['id'] as String, 'Pending approval'); setState(() {}); },
+                          child: const Text('Return to review'),
+                        ),
+                        TextButton(
+                          onPressed: () async { await LocalStore.instance.deleteListing(r['id'] as String); setState(() {}); },
+                          child: const Text('Remove permanently', style: TextStyle(color: Colors.red)),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            )),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _ratesPage() {
+    return FutureBuilder<double>(
+      future: LocalStore.instance.dailyRate(),
+      builder: (context, snapshot) {
+        if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
+        final rate = snapshot.data!;
+        return ListView(
+          padding: const EdgeInsets.all(20),
+          children: [
+            const Text('Listing fee settings', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 8),
+            const Text('Set the standard price per active listing day. KSh 0 is allowed for a platform-wide launch promotion. Standard listing periods are capped at 30 days; promotional campaigns are capped at 14 days.'),
+            const SizedBox(height: 18),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('CURRENT DAILY RATE'),
+                    Text('KSh ${rate.toStringAsFixed(0)}', style: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: orange)),
+                    Text('7 days: KSh ${(rate * 7).toStringAsFixed(0)}'),
+                    Text('30 days: KSh ${(rate * 30).toStringAsFixed(0)}'),
+                    const SizedBox(height: 12),
+                    FilledButton.icon(onPressed: _changeRate, icon: const Icon(Icons.edit), label: const Text('Change daily rate')),
+                    const SizedBox(height:8),
+                    OutlinedButton.icon(onPressed: _managePromotion, icon: const Icon(Icons.campaign_outlined), label: const Text('Manage platform-wide promotion')),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
+            const Text('Rate change history', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            FutureBuilder<List<Map<String, Object?>>>(
+              future: LocalStore.instance.rateHistory(),
+              builder: (context, history) {
+                if (!history.hasData || history.data!.isEmpty) {
+                  return const Padding(padding: EdgeInsets.all(8), child: Text('No rate changes recorded.'));
+                }
+                return Column(
+                  children: history.data!.map((r) => ListTile(
+                    dense: true,
+                    title: Text('KSh ${(r['old_rate'] as num).toStringAsFixed(0)} → KSh ${(r['new_rate'] as num).toStringAsFixed(0)}'),
+                    subtitle: Text(r['changed_at'] as String),
+                  )).toList(),
+                );
+              },
+            ),
+          ],
+        );
+      },
+    );
+  }
+  Future<void> _managePromotion() async {
+    final existing=await LocalStore.instance.promo();
+    final rateCtl=TextEditingController(text: existing==null?'0':(existing['daily_rate'] as num).toStringAsFixed(0));
+    final daysCtl=TextEditingController(text:'14');
+    bool enabled=existing?['enabled']==1;
+    if(!mounted)return;
+    final result=await showDialog<Map<String,Object?>>(context:context,builder:(ctx)=>StatefulBuilder(builder:(ctx,setDialog)=>AlertDialog(
+      title:const Text('Platform-wide promotion'),
+      content:Column(mainAxisSize:MainAxisSize.min,children:[
+        SwitchListTile(contentPadding:EdgeInsets.zero,title:const Text('Promotion active'),subtitle:const Text('Applies to all advertisers and eligible listings'),value:enabled,onChanged:(v)=>setDialog(()=>enabled=v)),
+        TextField(controller:rateCtl,keyboardType:const TextInputType.numberWithOptions(decimal:true),decoration:const InputDecoration(prefixText:'KSh ',labelText:'Promotional daily rate (0 allowed)')),
+        const SizedBox(height:10),
+        TextField(controller:daysCtl,keyboardType:TextInputType.number,decoration:const InputDecoration(labelText:'Campaign duration (1–14 days)')),
+      ]),
+      actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('Cancel')),FilledButton(onPressed:(){final rate=double.tryParse(rateCtl.text.trim());final days=int.tryParse(daysCtl.text.trim());if(rate==null||rate<0||days==null||days<1||days>LocalStore.maxPromoDays)return;Navigator.pop(ctx,{'enabled':enabled,'rate':rate,'days':days});},child:const Text('Save campaign'))],
+    )));
+    if(result==null)return;
+    final start=DateTime.now();
+    await LocalStore.instance.setPromo(enabled:result['enabled'] as bool,rate:result['rate'] as double,starts:start,ends:start.add(Duration(days:result['days'] as int)));
+    if(mounted){setState((){});snack(context,'Promotion settings saved. Campaign is global and ends automatically.');}
+  }
+
+  Future<void> _changeRate() async {final current=await LocalStore.instance.dailyRate();final ctl=TextEditingController(text:current.toStringAsFixed(0));if(!mounted)return;final value=await showDialog<double>(context:context,builder:(ctx)=>AlertDialog(title:const Text('Change daily listing rate'),content:TextField(controller:ctl,keyboardType:const TextInputType.numberWithOptions(decimal:true),decoration:const InputDecoration(prefixText:'KSh ',labelText:'New daily rate')),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('Cancel')),FilledButton(onPressed:(){final n=double.tryParse(ctl.text.trim());if(n!=null&&n>=0)Navigator.pop(ctx,n);},child:const Text('Save rate'))]));if(value!=null){await LocalStore.instance.setDailyRate(value);if(mounted)setState((){});}}
+}
+
+class MainScreen extends StatefulWidget { final Map<String,Object?> user; final VoidCallback onLogout; final ValueChanged<Map<String,Object?>> onSwitch; const MainScreen({super.key,required this.user,required this.onLogout,required this.onSwitch}); @override State<MainScreen> createState()=>_MainScreenState(); }
+class _MainScreenState extends State<MainScreen> {
+  int tab=0; String search='', category='', county='';
+  @override Widget build(BuildContext context) {
+    final owner=widget.user['role']=='Owner';
+    final pages=owner?[_ownerPage(),_profilePage()]:[_browsePage(),_profilePage()];
+    return Scaffold(appBar:AppBar(title:const Text('KODI.',style:TextStyle(color:orange,fontWeight:FontWeight.w900,fontSize:25)),actions:[IconButton(tooltip:'Switch account',onPressed:_switch,icon:const Icon(Icons.switch_account)),PopupMenuButton<String>(onSelected:_menuAction,itemBuilder:(_)=>const [PopupMenuItem(value:'settings',child:Text('Settings')),PopupMenuItem(value:'theme',child:Text('Dark / Light mode')),PopupMenuItem(value:'version',child:Text('App version')),PopupMenuItem(value:'help',child:Text('Help & FAQs')),PopupMenuItem(value:'contact',child:Text('Contact us')),PopupMenuItem(value:'about',child:Text('About KODI.')),PopupMenuItem(value:'terms',child:Text('Terms & Conditions')),PopupMenuItem(value:'privacy',child:Text('Privacy Policy'))])] ),body:pages[tab],bottomNavigationBar:NavigationBar(selectedIndex:tab,onDestinationSelected:(v)=>setState(()=>tab=v),destinations:owner?const [NavigationDestination(icon:Icon(Icons.home_work_outlined),label:'My Listings'),NavigationDestination(icon:Icon(Icons.person_outline),label:'Profile')]:const [NavigationDestination(icon:Icon(Icons.search),label:'Explore'),NavigationDestination(icon:Icon(Icons.person_outline),label:'Profile') ]));
+  }
+  Widget _browsePage()=>Column(children:[Padding(padding:const EdgeInsets.fromLTRB(16,12,16,4),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[const Text('Find your space.',style:TextStyle(fontSize:25,fontWeight:FontWeight.bold)),const Text('Search rental properties directly from owners.'),const SizedBox(height:12),TextField(onChanged:(v)=>setState(()=>search=v),decoration:const InputDecoration(prefixIcon:Icon(Icons.search),hintText:'Property, town or description',border:OutlineInputBorder())),const SizedBox(height:8),Row(children:[Expanded(child:DropdownButtonFormField<String>(value:category.isEmpty?null:category,decoration:const InputDecoration(labelText:'Category',border:OutlineInputBorder(),contentPadding:EdgeInsets.symmetric(horizontal:10,vertical:8)),items:categories.map((x)=>DropdownMenuItem(value:x,child:Text(x,overflow:TextOverflow.ellipsis))).toList(),onChanged:(v)=>setState(()=>category=v??''))),const SizedBox(width:8),Expanded(child:DropdownButtonFormField<String>(value:county.isEmpty?null:county,decoration:const InputDecoration(labelText:'County',border:OutlineInputBorder(),contentPadding:EdgeInsets.symmetric(horizontal:10,vertical:8)),items:counties.map((x)=>DropdownMenuItem(value:x,child:Text(x))).toList(),onChanged:(v)=>setState(()=>county=v??'')))])])),Expanded(child:FutureBuilder(future:LocalStore.instance.listings(query:search,category:category,county:county),builder:(c,s){if(!s.hasData)return const Center(child:CircularProgressIndicator());final rows=s.data!;if(rows.isEmpty)return const Center(child:Text('No approved properties available on this phone yet.'));return ListView.builder(padding:const EdgeInsets.all(12),itemCount:rows.length,itemBuilder:(c,i)=>ListingCard(row:rows[i],isOwner:false));}))]);
+  Widget _ownerPage()=>Column(children:[Padding(padding:const EdgeInsets.all(16),child:Row(children:[const Expanded(child:Text('Your properties',style:TextStyle(fontSize:23,fontWeight:FontWeight.bold))),FilledButton.icon(style:FilledButton.styleFrom(backgroundColor:orange),onPressed:_addListing,icon:const Icon(Icons.add),label:const Text('Add property'))])),Expanded(child:FutureBuilder(future:LocalStore.instance.listings(owner:widget.user['id'] as String,allStatuses:true),builder:(c,s){if(!s.hasData)return const Center(child:CircularProgressIndicator());final rows=s.data!;if(rows.isEmpty)return const Center(child:Text('You have not added a property yet.'));return ListView.builder(padding:const EdgeInsets.all(12),itemCount:rows.length,itemBuilder:(c,i)=>ListingCard(row:rows[i],isOwner:true,onChanged:()=>setState((){})));}))]);
+  Widget _profilePage()=>Padding(padding:const EdgeInsets.all(20),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(widget.user['name'] as String,style:const TextStyle(fontSize:24,fontWeight:FontWeight.bold)),Text(widget.user['email'] as String),const SizedBox(height:8),Chip(label:Text(widget.user['role'] as String)),const Divider(height:32),const Text('KODI. • Rent. Fast. Easy.',style:TextStyle(fontWeight:FontWeight.bold,color:orange)),const SizedBox(height:8),const Text('Offline account. Your profile and property records are stored on this device. They are not shared with other phones.'),const SizedBox(height:20),OutlinedButton.icon(onPressed:_switch,icon:const Icon(Icons.switch_account),label:const Text('Switch account')),TextButton.icon(onPressed:widget.onLogout,icon:const Icon(Icons.logout),label:const Text('Log out'))]));
+  void _menuAction(String value) { final messages={'settings':'Settings will be expanded in the cloud-enabled release.','theme':'Theme selection will be available in the next UI update.','version':'KODI. Offline • Version 1.0.0','help':'For assistance, contact KODI support.','contact':'Contact details will be published before public launch.','about':'KODI. connects property owners directly with people looking to rent. Rent. Fast. Easy.','terms':'Terms and Conditions must be reviewed and published before public launch.','privacy':'Privacy Policy must be reviewed and published before public launch.'}; showDialog(context:context,builder:(c)=>AlertDialog(title:Text(value[0].toUpperCase()+value.substring(1)),content:Text(messages[value]??''),actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('Close'))])); }
+  Future<void> _switch() async { final list=await LocalStore.instance.accounts(); if(!mounted)return; showModalBottomSheet(context:context,builder:(ctx)=>SafeArea(child:ListView(shrinkWrap:true,children:[const ListTile(title:Text('Choose an account',style:TextStyle(fontWeight:FontWeight.bold))),...list.map((a)=>ListTile(leading:const Icon(Icons.account_circle),title:Text(a['name'] as String),subtitle:Text('${a['role']} • ${a['email']}'),onTap:(){Navigator.pop(ctx);widget.onSwitch(a);}))]))); }
+  Future<void> _addListing() async { final changed=await Navigator.push(context,MaterialPageRoute(builder:(_)=>AddListing(user:widget.user))); if(changed==true)setState((){}); }
+}
+
+class AddListing extends StatefulWidget { final Map<String,Object?> user; const AddListing({super.key,required this.user}); @override State<AddListing> createState()=>_AddListingState(); }
+class _AddListingState extends State<AddListing> {
+  final title=TextEditingController(),town=TextEditingController(),rent=TextEditingController(),desc=TextEditingController(); String cat=categories.first,county='Mombasa',period='Per month'; final List<String> photos=[]; bool saving=false;
+  int get wordCount => desc.text.trim().isEmpty ? 0 : desc.text.trim().split(RegExp(r'\s+')).length;
+  Future<void> pickPhotos() async { if(photos.length>=LocalStore.maxPhotos){snack(context,'Maximum 6 photos per property.');return;} final xs=await ImagePicker().pickMultiImage(imageQuality:82,maxWidth:1600); if(xs.isEmpty)return; final dir=await getApplicationDocumentsDirectory(); for(final x in xs.take(LocalStore.maxPhotos-photos.length)){final dest=p.join(dir.path,'property_${const Uuid().v4()}${p.extension(x.path)}');await File(x.path).copy(dest);photos.add(dest);} if(mounted)setState((){}); }
+  Future<void> save() async { final amount=double.tryParse(rent.text.replaceAll(',','')); if(title.text.trim().isEmpty||town.text.trim().isEmpty||amount==null||amount<=0){snack(context,'Enter a title, town and valid rent amount.');return;} if(wordCount>LocalStore.maxDescriptionWords){snack(context,'Description cannot exceed 250 words.');return;} if(photos.isEmpty){snack(context,'Please add at least one property photo.');return;} setState(()=>saving=true); final now=DateTime.now(); await LocalStore.instance.saveListing({'id':const Uuid().v4(),'owner_id':widget.user['id'],'title':title.text.trim(),'category':cat,'county':county,'town':town.text.trim(),'rent':amount,'period':period,'description':desc.text.trim(),'phone':widget.user['phone'],'photo':photos.first,'photos_json':jsonEncode(photos),'listing_days':30,'starts_at':null,'expires_at':null,'property_fingerprint':'${cat.toLowerCase()}|${county.toLowerCase()}|${town.text.trim().toLowerCase()}|${title.text.trim().toLowerCase()}','status':'Pending approval','created_at':now.toIso8601String()}); if(mounted)Navigator.pop(context,true); }
+  @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:const Text('Add property')),body:ListView(padding:const EdgeInsets.all(16),children:[TextField(controller:title,decoration:const InputDecoration(labelText:'Property title',border:OutlineInputBorder())),const SizedBox(height:12),DropdownButtonFormField(value:cat,decoration:const InputDecoration(labelText:'Category',border:OutlineInputBorder()),items:categories.map((x)=>DropdownMenuItem(value:x,child:Text(x))).toList(),onChanged:(v)=>setState(()=>cat=v??cat)),const SizedBox(height:12),DropdownButtonFormField(value:county,decoration:const InputDecoration(labelText:'County',border:OutlineInputBorder()),items:counties.map((x)=>DropdownMenuItem(value:x,child:Text(x))).toList(),onChanged:(v)=>setState(()=>county=v??county)),const SizedBox(height:12),TextField(controller:town,decoration:const InputDecoration(labelText:'Town / area',border:OutlineInputBorder())),const SizedBox(height:12),Row(children:[Expanded(child:TextField(controller:rent,keyboardType:TextInputType.number,decoration:const InputDecoration(labelText:'Rent (KSh)',border:OutlineInputBorder()))),const SizedBox(width:8),Expanded(child:DropdownButtonFormField(value:period,decoration:const InputDecoration(labelText:'Rent period',border:OutlineInputBorder()),items:['Per month','Per week','Per day','Total price'].map((x)=>DropdownMenuItem(value:x,child:Text(x))).toList(),onChanged:(v)=>setState(()=>period=v??period)))]),const SizedBox(height:12),TextField(controller:desc,maxLines:4,onChanged:(_)=>setState((){}),decoration:InputDecoration(labelText:'Description (maximum 250 words)',helperText:'$wordCount / 250 words',border:const OutlineInputBorder())),const SizedBox(height:12),OutlinedButton.icon(onPressed:pickPhotos,icon:const Icon(Icons.photo_library),label:Text('Add property photos (${photos.length}/6)')),if(photos.isNotEmpty)SizedBox(height:125,child:ListView(scrollDirection:Axis.horizontal,children:photos.map((f)=>Padding(padding:const EdgeInsets.only(right:8),child:Image.file(File(f),width:150,fit:BoxFit.cover))).toList())),const SizedBox(height:16),const Text('Your listing will be reviewed by KODI administration before it appears to customers.',style:TextStyle(color:Colors.black54)),const SizedBox(height:16),FilledButton(style:FilledButton.styleFrom(backgroundColor:orange,padding:const EdgeInsets.all(15)),onPressed:saving?null:save,child:Text(saving?'Saving...':'Submit for approval'))]));
+}
+
+class ListingCard extends StatelessWidget { final Map<String,Object?> row; final bool isOwner; final VoidCallback? onChanged; const ListingCard({super.key,required this.row,required this.isOwner,this.onChanged});
+  @override Widget build(BuildContext context){final photo=row['photo'] as String?;return Card(clipBehavior:Clip.antiAlias,margin:const EdgeInsets.only(bottom:12),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[if(photo!=null&&File(photo).existsSync())Image.file(File(photo),height:175,width:double.infinity,fit:BoxFit.cover),Padding(padding:const EdgeInsets.all(14),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(row['title'] as String,style:const TextStyle(fontSize:18,fontWeight:FontWeight.bold)),Text('${row['town']}, ${row['county']} • ${row['category']}',style:const TextStyle(color:Colors.black54)),const SizedBox(height:5),Text('KSh ${row['rent']} ${row['period']}',style:const TextStyle(color:orange,fontSize:17,fontWeight:FontWeight.bold)),if((row['description'] as String).isNotEmpty)Padding(padding:const EdgeInsets.only(top:6),child:Text(row['description'] as String)),if(isOwner)Row(children:[Expanded(child:Text('Status: ${row['status']}')),PopupMenuButton<String>(onSelected:(v)async{if(v=='Remove'){await LocalStore.instance.deleteListing(row['id'] as String);}else{await LocalStore.instance.updateStatus(row['id'] as String,v);}onChanged?.call();},itemBuilder:(_)=>const [PopupMenuItem(value:'Pending approval',child:Text('Submit for review')),PopupMenuItem(value:'Paused',child:Text('Pause listing')),PopupMenuItem(value:'Remove',child:Text('Remove listing'))])])else Row(children:[OutlinedButton.icon(onPressed:()=>_contact(context,'tel:${row['phone']}'),icon:const Icon(Icons.call),label:const Text('Call owner')),const SizedBox(width:8),FilledButton.icon(style:FilledButton.styleFrom(backgroundColor:const Color(0xFF218C54)),onPressed:()=>_contact(context,'https://wa.me/${(row['phone'] as String).replaceAll(RegExp(r'[^0-9]'), '')}'),icon:const Icon(Icons.chat),label:const Text('WhatsApp'))])]))]));}
+  Future<void> _contact(BuildContext context,String value)async{final uri=Uri.parse(value);if(!await launchUrl(uri,mode:LaunchMode.externalApplication)&&context.mounted)snack(context,'Could not open the contact app.');}
+}
+void snack(BuildContext c,String message)=>ScaffoldMessenger.of(c).showSnackBar(SnackBar(content:Text(message)));
