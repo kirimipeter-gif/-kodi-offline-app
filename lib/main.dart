@@ -667,68 +667,440 @@ class _AuthScreenState extends State<AuthScreen> {
                         border: OutlineInputBorder(),
                       ),
                     ),
-                    const SizedBox(height: 20),
-                    FilledButton(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: orange,
-                        padding: const EdgeInsets.all(16),
-                      ),
-                      onPressed: busy ? null : submit,
-                      child: Text(
-                        busy
-                            ? 'Please wait...'
-                            : register
-                                ? 'Create account'
-                                : 'Log in',
-                      ),
-                    ),
-                    TextButton(
-                      onPressed: () {
-                        setState(() => register = !register);
-                      },
-                      child: Text(
-                        register
-                            ? 'Already have an account? Log in'
-                            : 'New to KODI.? Create an account',
-                      ),
-                    ),
-                    if (!register) ...[
-                      const SizedBox(height: 8),
-                      OutlinedButton.icon(
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: orange,
-                          padding: const EdgeInsets.all(16),
-                        ),
-                        onPressed: widget.onBrowseGuest,
-                        icon: const Icon(Icons.search),
-                        label: const Text('Browse Properties'),
-                      ),
-                      const SizedBox(height: 6),
-                      const Text(
-                        'Explore properties without creating an account.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: Colors.black54,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
-                    const SizedBox(height: 12),
-                    const Text(
-                      'Offline mode • Accounts and listings stay on this device',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: Colors.black45,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ],
+
+class AuthScreen extends StatefulWidget {
+  final ValueChanged<Map<String, Object?>> onLogin;
+  final VoidCallback onBrowseGuest;
+
+  const AuthScreen({
+    super.key,
+    required this.onLogin,
+    required this.onBrowseGuest,
+  });
+
+  @override
+  State<AuthScreen> createState() => _AuthScreenState();
+}
+
+class _AuthScreenState extends State<AuthScreen> {
+  String page = 'welcome';
+  String role = 'Customer';
+  bool busy = false;
+  bool showLoginPassword = false;
+  bool showCreatePassword = false;
+  bool showConfirmPassword = false;
+
+  final name = TextEditingController();
+  final phone = TextEditingController();
+  final email = TextEditingController();
+  final password = TextEditingController();
+  final confirmPassword = TextEditingController();
+
+  @override
+  void dispose() {
+    name.dispose();
+    phone.dispose();
+    email.dispose();
+    password.dispose();
+    confirmPassword.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submitLogin() async {
+    if (email.text.trim().isEmpty || password.text.length < 6) {
+      snack(context, 'Enter your email and password.');
+      return;
+    }
+
+    setState(() => busy = true);
+
+    try {
+      final u = await LocalStore.instance.login(
+        email.text.trim(),
+        password.text,
+      );
+
+      if (!mounted) return;
+
+      if (u == null) {
+        snack(context, 'Account not found or password is incorrect.');
+      } else {
+        widget.onLogin(u);
+      }
+    } catch (e) {
+      if (mounted) {
+        snack(context, 'Unable to log in. Please try again.');
+      }
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  Future<void> _createAccount() async {
+    final emailValue = email.text.trim();
+
+    if (name.text.trim().isEmpty ||
+        phone.text.trim().isEmpty ||
+        emailValue.isEmpty ||
+        !emailValue.contains('@') ||
+        !emailValue.contains('.') ||
+        password.text.length < 6 ||
+        confirmPassword.text.isEmpty) {
+      snack(
+        context,
+        'Complete all fields. Use a valid email and a password of at least 6 characters.',
+      );
+      return;
+    }
+
+    if (password.text != confirmPassword.text) {
+      snack(context, 'The passwords do not match.');
+      return;
+    }
+
+    setState(() => busy = true);
+
+    try {
+      await LocalStore.instance.register(
+        name.text.trim(),
+        phone.text.trim(),
+        emailValue,
+        role,
+        password.text,
+      );
+
+      if (!mounted) return;
+
+      final u = await LocalStore.instance.login(
+        emailValue,
+        password.text,
+      );
+
+      if (!mounted) return;
+
+      if (u == null) {
+        snack(context, 'Account created. Please log in.');
+        setState(() => page = 'login');
+      } else {
+        widget.onLogin(u);
+      }
+    } catch (e) {
+      if (mounted) {
+        snack(
+          context,
+          'Could not create account. This email may already be registered.',
+        );
+      }
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  Future<void> _openAdmin() async {
+    final result = await Navigator.push<Map<String, Object?>>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const AdminAccessScreen(),
+      ),
+    );
+
+    if (!mounted) return;
+
+    if (result != null) widget.onLogin(result);
+  }
+
+  Widget _logo() {
+    return GestureDetector(
+      onLongPress: _openAdmin,
+      child: Image.asset(
+        'assets/kodi_logo.png',
+        height: 190,
+        fit: BoxFit.contain,
+      ),
+    );
+  }
+
+  Widget _passwordField({
+    required TextEditingController controller,
+    required String label,
+    required bool visible,
+    required VoidCallback onToggle,
+  }) {
+    return TextField(
+      controller: controller,
+      obscureText: !visible,
+      decoration: InputDecoration(
+        labelText: label,
+        border: const OutlineInputBorder(),
+        suffixIcon: IconButton(
+          onPressed: onToggle,
+          icon: Icon(
+            visible ? Icons.visibility_off : Icons.visibility,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _backButton() {
+    return TextButton.icon(
+      onPressed: () => setState(() => page = 'welcome'),
+      icon: const Icon(Icons.arrow_back),
+      label: const Text('Back'),
+    );
+  }
+
+  Widget _welcomePage() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: 20),
+        _logo(),
+        const SizedBox(height: 24),
+        const Text(
+          'Welcome to KODI.',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 26,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 8),
+        const Text(
+          'Find your space directly from the owner.',
+          textAlign: TextAlign.center,
+          style: TextStyle(color: Colors.black54),
+        ),
+        const SizedBox(height: 30),
+        FilledButton.icon(
+          style: FilledButton.styleFrom(
+            backgroundColor: orange,
+            padding: const EdgeInsets.all(17),
+          ),
+          onPressed: widget.onBrowseGuest,
+          icon: const Icon(Icons.search),
+          label: const Text('Browse Properties'),
+        ),
+        const SizedBox(height: 12),
+        OutlinedButton(
+          style: OutlinedButton.styleFrom(
+            foregroundColor: orange,
+            padding: const EdgeInsets.all(16),
+          ),
+          onPressed: () => setState(() => page = 'login'),
+          child: const Text('Log in'),
+        ),
+        const SizedBox(height: 8),
+        OutlinedButton(
+          style: OutlinedButton.styleFrom(
+            foregroundColor: orange,
+            padding: const EdgeInsets.all(16),
+          ),
+          onPressed: () => setState(() => page = 'register'),
+          child: const Text('Create Account'),
+        ),
+        const SizedBox(height: 18),
+        const Text(
+          'Explore properties without creating an account.',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: Colors.black54,
+            fontSize: 12,
+          ),
+        ),
+        const SizedBox(height: 12),
+        const Text(
+          'Offline mode • Accounts and listings stay on this device',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: Colors.black45,
+            fontSize: 12,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _loginPage() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _logo(),
+        const SizedBox(height: 20),
+        const Text(
+          'Log in',
+          style: TextStyle(
+            fontSize: 25,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 6),
+        const Text(
+          'Welcome back to KODI.',
+          style: TextStyle(color: Colors.black54),
+        ),
+        const SizedBox(height: 22),
+        TextField(
+          controller: email,
+          keyboardType: TextInputType.emailAddress,
+          decoration: const InputDecoration(
+            labelText: 'Email address',
+            border: OutlineInputBorder(),
+          ),
+        ),
+        const SizedBox(height: 14),
+        _passwordField(
+          controller: password,
+          label: 'Password',
+          visible: showLoginPassword,
+          onToggle: () {
+            setState(() => showLoginPassword = !showLoginPassword);
+          },
+        ),
+        const SizedBox(height: 22),
+        FilledButton(
+          style: FilledButton.styleFrom(
+            backgroundColor: orange,
+            padding: const EdgeInsets.all(16),
+          ),
+          onPressed: busy ? null : _submitLogin,
+          child: Text(busy ? 'Please wait...' : 'Log in'),
+        ),
+        TextButton(
+          onPressed: () => setState(() => page = 'register'),
+          child: const Text("Don't have an account? Create Account"),
+        ),
+        _backButton(),
+      ],
+    );
+  }
+
+  Widget _registerPage() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _logo(),
+        const SizedBox(height: 20),
+        const Text(
+          'Create Account',
+          style: TextStyle(
+            fontSize: 25,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 6),
+        const Text(
+          'Join the direct-owner rental marketplace.',
+          style: TextStyle(color: Colors.black54),
+        ),
+        const SizedBox(height: 22),
+        TextField(
+          controller: name,
+          textCapitalization: TextCapitalization.words,
+          decoration: const InputDecoration(
+            labelText: 'Full name',
+            border: OutlineInputBorder(),
+          ),
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          controller: phone,
+          keyboardType: TextInputType.phone,
+          decoration: const InputDecoration(
+            labelText: 'Phone number',
+            border: OutlineInputBorder(),
+          ),
+        ),
+        const SizedBox(height: 12),
+        DropdownButtonFormField<String>(
+          value: role,
+          decoration: const InputDecoration(
+            labelText: 'Account type',
+            border: OutlineInputBorder(),
+          ),
+          items: ['Customer', 'Owner']
+              .map(
+                (x) => DropdownMenuItem<String>(
+                  value: x,
+                  child: Text(x),
                 ),
-              ),
+              )
+              .toList(),
+          onChanged: (v) {
+            setState(() => role = v ?? 'Customer');
+          },
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          controller: email,
+          keyboardType: TextInputType.emailAddress,
+          decoration: const InputDecoration(
+            labelText: 'Email address',
+            border: OutlineInputBorder(),
+          ),
+        ),
+        const SizedBox(height: 12),
+        _passwordField(
+          controller: password,
+          label: 'Password (minimum 6 characters)',
+          visible: showCreatePassword,
+          onToggle: () {
+            setState(() => showCreatePassword = !showCreatePassword);
+          },
+        ),
+        const SizedBox(height: 12),
+        _passwordField(
+          controller: confirmPassword,
+          label: 'Re-enter Password',
+          visible: showConfirmPassword,
+          onToggle: () {
+            setState(() => showConfirmPassword = !showConfirmPassword);
+          },
+        ),
+        const SizedBox(height: 22),
+        FilledButton(
+          style: FilledButton.styleFrom(
+            backgroundColor: orange,
+            padding: const EdgeInsets.all(16),
+          ),
+          onPressed: busy ? null : _createAccount,
+          child: Text(busy ? 'Please wait...' : 'Create Account'),
+        ),
+        TextButton(
+          onPressed: () => setState(() => page = 'login'),
+          child: const Text('Already have an account? Log in'),
+        ),
+        _backButton(),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    Widget content;
+
+    if (page == 'login') {
+      content = _loginPage();
+    } else if (page == 'register') {
+      content = _registerPage();
+    } else {
+      content = _welcomePage();
+    }
+
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 440),
+              child: content,
             ),
           ),
         ),
-      );
+      ),
+    );
+  }
 }
 
 class AdminAccessScreen extends StatefulWidget {
