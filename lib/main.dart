@@ -2137,7 +2137,6 @@ class _AddListingState extends State<AddListing> {
         ),
       );
 }
-}
                     
 class ListingCard extends StatelessWidget {
   final Map<String, Object?> row;
