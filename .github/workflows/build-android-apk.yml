@@ -44,8 +44,12 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleRelease -x :image_picker_android:lintVitalAnalyzeRelease
 
+      - name: Locate APK
+        run: find . -type f -name "*.apk" -print
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: KODI-Android-APK
-          path: android/app/build/outputs/apk/release/app-release.apk
+          path: "**/*.apk"
+          if-no-files-found: error
