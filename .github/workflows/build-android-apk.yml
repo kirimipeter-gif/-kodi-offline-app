@@ -27,6 +27,9 @@ jobs:
           channel: stable
           cache: true
 
+      - name: Generate Android project
+        run: flutter create --platforms=android --org ke.co.kodi --project-name kodi_offline .
+
       - name: Get dependencies
         run: flutter pub get
 
