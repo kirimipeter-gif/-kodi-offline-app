@@ -1,37 +1,40 @@
 
-name: kodi_offline
-description: KODI. offline rental marketplace
-publish_to: 'none'
-version: 1.0.0+2
+name: Build KODI Android APK
 
-environment:
-  sdk: '>=3.3.0 <4.0.0'
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
 
-dependencies:
-  flutter:
-    sdk: flutter
-  sqflite: ^2.3.3+1
-  path: ^1.9.0
-  path_provider: ^2.1.4
-  image_picker: ^1.1.2
-  url_launcher: ^6.3.0
-  crypto: ^3.0.3
-  uuid: ^4.5.1
-  shared_preferences: ^2.3.2
+jobs:
+  build:
+    runs-on: ubuntu-latest
 
-dev_dependencies:
-  flutter_test:
-    sdk: flutter
-  flutter_lints: ^4.0.0
-  flutter_launcher_icons: ^0.14.4
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
 
-flutter:
-  uses-material-design: true
-  assets:
-    - assets/kodi_logo.png
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
 
-flutter_launcher_icons:
-  android: true
-  image_path: "assets/kodi_logo.png"
-  adaptive_icon_background: "#FFFFFF"
-  adaptive_icon_foreground: "assets/kodi_logo.png"
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Build release APK
+        run: flutter build apk --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: KODI-Android-APK
+          path: build/app/outputs/flutter-apk/app-release.apk
