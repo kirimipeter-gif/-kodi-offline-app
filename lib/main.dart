@@ -1602,62 +1602,52 @@ class _MainScreenState extends State<MainScreen> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                Row(
+                
+                Column(
                   children: [
-                    Expanded(
-                      child: DropdownButtonFormField<String>(
-                        value: category.isEmpty ? null : category,
-                        decoration: const InputDecoration(
-                          labelText: 'Category',
-                          border: OutlineInputBorder(),
-                          contentPadding: EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 8,
-                          ),
-                        ),
-                        items: categories
-                            .map(
-                              (x) => DropdownMenuItem(
-                                value: x,
-                                child: Text(
-                                  x,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                            )
-                            .toList(),
-                        onChanged: (v) {
-                          setState(() => category = v ?? '');
-                        },
+                    DropdownButtonFormField<String>(
+                      value: category.isEmpty ? null : category,
+                      decoration: const InputDecoration(
+                        labelText: 'Category',
+                        border: OutlineInputBorder(),
                       ),
+                      items: categories
+                          .map(
+                            (x) => DropdownMenuItem(
+                              value: x,
+                              child: Text(
+                                x,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          )
+                          .toList(),
+                      onChanged: (v) {
+                        setState(() => category = v ?? '');
+                      },
                     ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: DropdownButtonFormField<String>(
-                        value: county.isEmpty ? null : county,
-                        decoration: const InputDecoration(
-                          labelText: 'County',
-                          border: OutlineInputBorder(),
-                          contentPadding: EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 8,
-                          ),
-                        ),
-                        items: counties
-                            .map(
-                              (x) => DropdownMenuItem(
-                                value: x,
-                                child: Text(x),
-                              ),
-                            )
-                            .toList(),
-                        onChanged: (v) {
-                          setState(() => county = v ?? '');
-                        },
+                    const SizedBox(height: 12),
+                    DropdownButtonFormField<String>(
+                      value: county.isEmpty ? null : county,
+                      decoration: const InputDecoration(
+                        labelText: 'County',
+                        border: OutlineInputBorder(),
                       ),
+                      items: counties
+                          .map(
+                            (x) => DropdownMenuItem(
+                              value: x,
+                              child: Text(x),
+                            ),
+                          )
+                          .toList(),
+                      onChanged: (v) {
+                        setState(() => county = v ?? '');
+                      },
                     ),
                   ],
                 ),
+
               ],
             ),
           ),
