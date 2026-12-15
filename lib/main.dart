@@ -801,9 +801,9 @@ class _AuthScreenState extends State<AuthScreen> {
         const SizedBox(height: 22),
         TextField(
           controller: email,
-          keyboardType: TextInputType.emailAddress,
+          keyboardType: TextInputType.text,
           decoration: const InputDecoration(
-            labelText: 'Email address',
+            labelText: 'Email or phone number',
             border: OutlineInputBorder(),
           ),
         ),
