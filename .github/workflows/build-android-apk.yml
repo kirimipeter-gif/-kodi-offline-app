@@ -33,6 +33,9 @@ jobs:
       - name: Get dependencies
         run: flutter pub get
 
+      - name: Generate KODI launcher icon
+        run: dart run flutter_launcher_icons
+
       - name: Configure Android SDK paths
         run: |
           echo "flutter.sdk=$FLUTTER_ROOT" > android/local.properties
