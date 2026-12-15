@@ -254,25 +254,27 @@ class LocalStore {
     });
   }
 
-  Future<Map<String, Object?>?> login(
-    String email,
-    String password,
-  ) async {
-    final rows = await db.query(
-      'accounts',
-      where: 'email=?',
-      whereArgs: [email.trim().toLowerCase()],
-      limit: 1,
-    );
+Future<Map<String, Object?>?> login(
+  String identifier,
+  String password,
+) async {
+  final value = identifier.trim();
 
-    if (rows.isEmpty) return null;
+  final rows = await db.query(
+    'accounts',
+    where: 'email=? OR phone=?',
+    whereArgs: [value.toLowerCase(), value],
+    limit: 1,
+  );
 
-    final a = rows.first;
+  if (rows.isEmpty) return null;
 
-    return hash(password, a['salt'] as String) == a['pass_hash']
-        ? a
-        : null;
-  }
+  final a = rows.first;
+
+  return hash(password, a['salt'] as String) == a['pass_hash']
+      ? a
+      : null;
+}
 
   Future<List<Map<String, Object?>>> accounts() {
     return db.query('accounts', orderBy: 'created_at DESC');
