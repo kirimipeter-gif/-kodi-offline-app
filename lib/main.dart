@@ -679,27 +679,28 @@ class _AuthScreenState extends State<AuthScreen> {
     );
   }
 
-  Widget _passwordField({
-    required TextEditingController controller,
-    required String label,
-    required bool visible,
-    required VoidCallback onToggle,
-  }) {
-    return TextField(
-      controller: controller,
-      obscureText: !visible,
-      decoration: InputDecoration(
-        labelText: label,
-        border: const OutlineInputBorder(),
-        suffixIcon: IconButton(
-          onPressed: onToggle,
-          icon: Icon(
-            visible ? Icons.visibility_off : Icons.visibility,
-          ),
+
+Widget _passwordField({
+  required TextEditingController controller,
+  required String label,
+  required bool visible,
+  required VoidCallback onToggle,
+}) {
+  return TextField(
+    controller: controller,
+    obscureText: !visible,
+    decoration: InputDecoration(
+      labelText: label,
+      border: const OutlineInputBorder(),
+      suffixIcon: IconButton(
+        onPressed: onToggle,
+        icon: Icon(
+          visible ? Icons.visibility : Icons.visibility_off,
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 
   Widget _backButton() {
     return TextButton.icon(
