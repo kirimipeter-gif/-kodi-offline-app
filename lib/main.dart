@@ -595,65 +595,71 @@ class _AuthScreenState extends State<AuthScreen> {
     }
   }
 
-  Future<void> _createAccount() async {
-    final emailValue = email.text.trim();
 
-    if (name.text.trim().isEmpty ||
-        phone.text.trim().isEmpty ||
-        emailValue.isEmpty ||
-        !emailValue.contains('@') ||
-        !emailValue.contains('.') ||
-        password.text.length < 6 ||
-        confirmPassword.text.isEmpty) {
+Future<void> _createAccount() async {
+  final emailValue = email.text.trim();
+
+  if (name.text.trim().isEmpty ||
+      phone.text.trim().isEmpty ||
+      emailValue.isEmpty ||
+      password.text.isEmpty ||
+      confirmPassword.text.isEmpty) {
+    snack(context, 'Please complete all fields.');
+    return;
+  }
+
+  if (!emailValue.contains('@') || !emailValue.contains('.')) {
+    snack(context, 'Please enter a valid email address.');
+    return;
+  }
+
+  if (password.text.length < 6) {
+    snack(context, 'Password must be at least 6 characters.');
+    return;
+  }
+
+  if (password.text != confirmPassword.text) {
+    snack(context, 'The passwords do not match.');
+    return;
+  }
+
+  setState(() => busy = true);
+
+  try {
+    await LocalStore.instance.register(
+      name.text.trim(),
+      phone.text.trim(),
+      emailValue,
+      role,
+      password.text,
+    );
+
+    if (!mounted) return;
+
+    final u = await LocalStore.instance.login(
+      emailValue,
+      password.text,
+    );
+
+    if (!mounted) return;
+
+    if (u == null) {
+      snack(context, 'Account created. Please log in.');
+      setState(() => page = 'login');
+    } else {
+      widget.onLogin(u);
+    }
+  } catch (e) {
+    if (mounted) {
       snack(
         context,
-        'Complete all fields. Use a valid email and a password of at least 6 characters.',
+        'Could not create account. This email may already be registered.',
       );
-      return;
     }
-
-    if (password.text != confirmPassword.text) {
-      snack(context, 'The passwords do not match.');
-      return;
-    }
-
-    setState(() => busy = true);
-
-    try {
-      await LocalStore.instance.register(
-        name.text.trim(),
-        phone.text.trim(),
-        emailValue,
-        role,
-        password.text,
-      );
-
-      if (!mounted) return;
-
-      final u = await LocalStore.instance.login(
-        emailValue,
-        password.text,
-      );
-
-      if (!mounted) return;
-
-      if (u == null) {
-        snack(context, 'Account created. Please log in.');
-        setState(() => page = 'login');
-      } else {
-        widget.onLogin(u);
-      }
-    } catch (e) {
-      if (mounted) {
-        snack(
-          context,
-          'Could not create account. This email may already be registered.',
-        );
-      }
-    } finally {
-      if (mounted) setState(() => busy = false);
-    }
+  } finally {
+    if (mounted) setState(() => busy = false);
   }
+}
 
   Future<void> _openAdmin() async {
     final result = await Navigator.push<Map<String, Object?>>(
