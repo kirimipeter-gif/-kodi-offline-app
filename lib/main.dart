@@ -787,6 +787,7 @@ Widget _passwordField({
     );
   }
 
+
   Widget _loginPage() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -823,7 +824,14 @@ Widget _passwordField({
             setState(() => showLoginPassword = !showLoginPassword);
           },
         ),
-        const SizedBox(height: 22),
+        Align(
+          alignment: Alignment.centerRight,
+          child: TextButton(
+            onPressed: () => setState(() => page = 'forgot'),
+            child: const Text('Forgot Password?'),
+          ),
+        ),
+        const SizedBox(height: 8),
         FilledButton(
           style: FilledButton.styleFrom(
             backgroundColor: orange,
@@ -840,6 +848,7 @@ Widget _passwordField({
       ],
     );
   }
+
 
   Widget _registerPage() {
     return Column(
@@ -941,6 +950,51 @@ Widget _passwordField({
     );
   }
 
+  Widget _forgotPasswordPage() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _logo(),
+        const SizedBox(height: 24),
+        const Text(
+          'Forgot Password?',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 25,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 16),
+        const Text(
+          'Password recovery requires an internet connection.',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: Colors.black54,
+            fontSize: 15,
+          ),
+        ),
+        const SizedBox(height: 12),
+        const Text(
+          'This feature will be available in the online version of KODI. Your password cannot be reset in offline mode.',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: Colors.black54,
+            fontSize: 14,
+          ),
+        ),
+        const SizedBox(height: 28),
+        FilledButton(
+          style: FilledButton.styleFrom(
+            backgroundColor: orange,
+            padding: const EdgeInsets.all(16),
+          ),
+          onPressed: () => setState(() => page = 'login'),
+          child: const Text('Back to Log in'),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     Widget content;
@@ -949,6 +1003,8 @@ Widget _passwordField({
       content = _loginPage();
     } else if (page == 'register') {
       content = _registerPage();
+    } else if (page == 'forgot') {
+      content = _forgotPasswordPage();
     } else {
       content = _welcomePage();
     }
