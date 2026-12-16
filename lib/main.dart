@@ -2246,7 +2246,16 @@ class ListingCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final photo = row['photo'] as String?;
 
-    return Card(
+return GestureDetector(
+  onTap: () {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => PropertyDetailsPage(row: row),
+      ),
+    );
+  },
+  child: Card(
       clipBehavior: Clip.antiAlias,
       margin: const EdgeInsets.only(bottom: 12),
       child: Column(
@@ -2355,10 +2364,10 @@ class ListingCard extends StatelessWidget {
               ],
             ),
           ),
-        ],
       ),
-    );
-  }
+    ),
+  );
+}
 
   Future<void> _contact(BuildContext context, String value) async {
     final uri = Uri.parse(value);
