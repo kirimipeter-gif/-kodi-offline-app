@@ -2482,43 +2482,6 @@ class _AddListingState extends State<AddListing> {
             const SizedBox(height: 12),
             TextField(
               controller: town,
-              decoration: const InputDecoration(
-                labelText: 'Town / area',
-                border: OutlineInputBorder(),
-              ),
-                  )
-                  .toList(),
-              onChanged: (v) => setState(() => cat = v ?? cat),
-            ),
-            const SizedBox(height: 12),
-            DropdownButtonFormField(
-              value: county,
-              decoration: const InputDecoration(
-                labelText: 'County',
-                border: OutlineInputBorder(),
-              ),
-              items: counties
-                  .map(
-                    (x) => DropdownMenuItem(
-                      value: x,
-                      child: Text(x),
-                    ),
-                  )
-                  .toList(),
-              onChanged: (v) => setState(() => county = v ?? county),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: town,
-              decoration: const InputDecoration(
-                labelText: 'Town / area',
-                border: OutlineInputBorder(),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
                  
 class AddListing extends StatefulWidget {
   final Map<String, Object?> user;
