@@ -1988,7 +1988,7 @@ class _AddListingState extends State<AddListing> {
   final desc = TextEditingController();
 
   String cat = categories.first;
-  String county = 'Mombasa';
+  String county = counties.first;
   String period = 'Per month';
 
   final List<String> photos = [];
@@ -2608,33 +2608,289 @@ class _AddListingState extends State<AddListing> {
                     value: period,
                     decoration: const InputDecoration(
                       labelText: 'Rent period',
-                      border: OutlineInputBorder(),
-                    ),
-                    items: [
-                      'Per month',
-                      'Per week',
-                      'Per day',
-                      'Total price'
-                    ]
-                        .map(
-                          (x) => DropdownMenuItem(
-                            value: x,
-                            child: Text(x),
-                          ),
-                        )
-                        .toList(),
-                    onChanged: (v) {
-                      setState(() => period = v ?? period);
-                    },
+
+class AddListing extends StatefulWidget {
+  final Map<String, Object?> user;
+
+  const AddListing({super.key, required this.user});
+
+  @override
+  State<AddListing> createState() => _AddListingState();
+}
+
+class _AddListingState extends State<AddListing> {
+  final title = TextEditingController();
+  final town = TextEditingController();
+  final rent = TextEditingController();
+  final desc = TextEditingController();
+
+  String cat = categories.first;
+  String county = counties.first;
+  String period = 'Per month';
+
+  final List<String> photos = [];
+  bool saving = false;
+
+  int get wordCount {
+    return desc.text.trim().isEmpty
+        ? 0
+        : desc.text.trim().split(RegExp(r'\s+')).length;
+  }
+
+  @override
+  void dispose() {
+    title.dispose();
+    town.dispose();
+    rent.dispose();
+    desc.dispose();
+    super.dispose();
+  }
+
+  Future<void> pickPhotos() async {
+    if (photos.length >= LocalStore.maxPhotos) {
+      snack(context, 'Maximum 6 photos per property.');
+      return;
+    }
+
+    final xs = await ImagePicker().pickMultiImage(
+      imageQuality: 82,
+      maxWidth: 1600,
+    );
+
+    if (xs.isEmpty) return;
+
+    final dir = await getApplicationDocumentsDirectory();
+
+    for (final x in xs.take(LocalStore.maxPhotos - photos.length)) {
+      final dest = p.join(
+        dir.path,
+        'property_${const Uuid().v4()}${p.extension(x.path)}',
+      );
+
+      await File(x.path).copy(dest);
+      photos.add(dest);
+    }
+
+    if (mounted) setState(() {});
+  }
+
+  Future<void> save() async {
+    final amount = double.tryParse(rent.text.replaceAll(',', ''));
+
+    if (title.text.trim().isEmpty ||
+        town.text.trim().isEmpty ||
+        rent.text.trim().isEmpty ||
+        desc.text.trim().isEmpty ||
+        amount == null ||
+        amount <= 0 ||
+        photos.isEmpty) {
+      snack(context, 'All fields must be completed.');
+      return;
+    }
+
+    if (wordCount > LocalStore.maxDescriptionWords) {
+      snack(context, 'Description cannot exceed 250 words.');
+      return;
+    }
+
+    setState(() => saving = true);
+
+    try {
+      final now = DateTime.now();
+
+      await LocalStore.instance.saveListing({
+        'id': const Uuid().v4(),
+        'owner_id': widget.user['id'],
+        'title': title.text.trim(),
+        'category': cat,
+        'county': county,
+        'town': town.text.trim(),
+        'rent': amount,
+        'period': period,
+        'description': desc.text.trim(),
+        'phone': widget.user['phone'],
+        'photo': photos.first,
+        'photos_json': jsonEncode(photos),
+        'listing_days': 30,
+        'starts_at': null,
+        'expires_at': null,
+        'property_fingerprint':
+            '${cat.toLowerCase()}|${county.toLowerCase()}|${town.text.trim().toLowerCase()}|${title.text.trim().toLowerCase()}',
+        'status': 'Pending approval',
+        'created_at': now.toIso8601String(),
+      });
+
+      if (mounted) Navigator.pop(context, true);
+    } catch (e) {
+      if (mounted) {
+        setState(() => saving = false);
+        snack(context, 'Unable to submit listing. Please try again.');
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Add property'),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          TextField(
+            controller: title,
+            decoration: const InputDecoration(
+              labelText: 'Property title',
+              border: OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: 12),
+          DropdownButtonFormField<String>(
+            value: cat,
+            decoration: const InputDecoration(
+              labelText: 'Category',
+              border: OutlineInputBorder(),
+            ),
+            items: categories
+                .map(
+                  (x) => DropdownMenuItem<String>(
+                    value: x,
+                    child: Text(x),
+                  ),
+                )
+                .toList(),
+            onChanged: (v) {
+              if (v != null) setState(() => cat = v);
+            },
+          ),
+          const SizedBox(height: 12),
+          DropdownButtonFormField<String>(
+            value: county,
+            decoration: const InputDecoration(
+              labelText: 'County',
+              border: OutlineInputBorder(),
+            ),
+            items: counties
+                .map(
+                  (x) => DropdownMenuItem<String>(
+                    value: x,
+                    child: Text(x),
+                  ),
+                )
+                .toList(),
+            onChanged: (v) {
+              if (v != null) setState(() => county = v);
+            },
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: town,
+            decoration: const InputDecoration(
+              labelText: 'Town / area',
+              border: OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: rent,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(
+                    labelText: 'Rent (KSh)',
+                    border: OutlineInputBorder(),
                   ),
                 ),
-              ],
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: DropdownButtonFormField<String>(
+                  value: period,
+                  decoration: const InputDecoration(
+                    labelText: 'Rent period',
+                    border: OutlineInputBorder(),
+                  ),
+                  items: [
+                    'Per month',
+                    'Per week',
+                    'Per day',
+                    'Total price',
+                  ]
+                      .map(
+                        (x) => DropdownMenuItem<String>(
+                          value: x,
+                          child: Text(x),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (v) {
+                    if (v != null) setState(() => period = v);
+                  },
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: desc,
+            maxLines: 4,
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(
+              labelText: 'Description (maximum 250 words)',
+              helperText: '$wordCount / 250 words',
+              border: const OutlineInputBorder(),
             ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: desc,
-              maxLines: 4,
-                 
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            onPressed: saving ? null : pickPhotos,
+            icon: const Icon(Icons.photo_library),
+            label: Text('Add property photos (${photos.length}/6)'),
+          ),
+          if (photos.isNotEmpty)
+            SizedBox(
+              height: 125,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                children: photos
+                    .map(
+                      (f) => Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: Image.file(
+                          File(f),
+                          width: 150,
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                    )
+                    .toList(),
+              ),
+            ),
+          const SizedBox(height: 16),
+          const Text(
+            'Your listing will be reviewed by KODI administration before it appears to customers.',
+            style: TextStyle(color: Colors.black54),
+          ),
+          const SizedBox(height: 16),
+        ],
+      ),
+      bottomNavigationBar: SafeArea(
+        minimum: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+        child: FilledButton(
+          style: FilledButton.styleFrom(
+            backgroundColor: orange,
+            padding: const EdgeInsets.all(15),
+          ),
+          onPressed: saving ? null : save,
+          child: Text(saving ? 'Saving...' : 'Submit for approval'),
+        ),
+      ),
+    );
+  }
+}
+
 class ListingCard extends StatelessWidget {
   final Map<String, Object?> row;
   final bool isOwner;
