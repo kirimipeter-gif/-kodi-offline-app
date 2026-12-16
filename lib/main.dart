@@ -2323,6 +2323,17 @@ class _AddListingState extends State<AddListing> {
                         (f) => Padding(
                           padding: const EdgeInsets.only(right: 8),
                           child: Image.file(
+
+            if (photos.isNotEmpty)
+              SizedBox(
+                height: 125,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  children: photos
+                      .map(
+                        (f) => Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: Image.file(
                             File(f),
                             width: 150,
                             fit: BoxFit.cover,
@@ -2447,6 +2458,34 @@ class _AddListingState extends State<AddListing> {
                       value: x,
                       child: Text(x),
                     ),
+                  )
+                  .toList(),
+              onChanged: (v) => setState(() => cat = v ?? cat),
+            ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField(
+              value: county,
+              decoration: const InputDecoration(
+                labelText: 'County',
+                border: OutlineInputBorder(),
+              ),
+              items: counties
+                  .map(
+                    (x) => DropdownMenuItem(
+                      value: x,
+                      child: Text(x),
+                    ),
+                  )
+                  .toList(),
+              onChanged: (v) => setState(() => county = v ?? county),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: town,
+              decoration: const InputDecoration(
+                labelText: 'Town / area',
+                border: OutlineInputBorder(),
+              ),
                   )
                   .toList(),
               onChanged: (v) => setState(() => cat = v ?? cat),
