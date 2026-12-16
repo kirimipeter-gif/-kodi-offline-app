@@ -2356,6 +2356,32 @@ class _AddListingState extends State<AddListing> {
 
                   ),
                 ),
+
+                Expanded(
+                  child: DropdownButtonFormField(
+                    value: period,
+                    decoration: const InputDecoration(
+                      labelText: 'Rent period',
+                      border: OutlineInputBorder(),
+                    ),
+                    items: [
+                      'Per month',
+                      'Per week',
+                      'Per day',
+                      'Total price'
+                    ]
+                        .map(
+                          (x) => DropdownMenuItem(
+                            value: x,
+                            child: Text(x),
+                          ),
+                        )
+                        .toList(),
+                    onChanged: (v) {
+                      setState(() => period = v ?? period);
+                    },
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 12),
