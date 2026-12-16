@@ -2482,16 +2482,14 @@ class PropertyDetailsPage extends StatelessWidget {
                   row['description'] as String? ?? '',
                   style: const TextStyle(fontSize: 16),
                 ),
-                ],
-                  ),
-                ),
               ],
             ),
           ),
-        ),
+        ],
       ),
     );
   }
+}
 
 class PropertyPhotoGallery extends StatefulWidget {
   final List<String> photos;
