@@ -2150,6 +2150,76 @@ class _AddListingState extends State<AddListing> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: DropdownButtonFormField(
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('Add property')),
+        body: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            TextField(
+              controller: title,
+              decoration: const InputDecoration(
+                labelText: 'Property title',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField(
+              value: cat,
+              decoration: const InputDecoration(
+                labelText: 'Category',
+                border: OutlineInputBorder(),
+              ),
+              items: categories
+                  .map(
+                    (x) => DropdownMenuItem(
+                      value: x,
+                      child: Text(x),
+                    ),
+                  )
+                  .toList(),
+              onChanged: (v) => setState(() => cat = v ?? cat),
+            ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField(
+              value: county,
+              decoration: const InputDecoration(
+                labelText: 'County',
+                border: OutlineInputBorder(),
+              ),
+              items: counties
+                  .map(
+                    (x) => DropdownMenuItem(
+                      value: x,
+                      child: Text(x),
+                    ),
+                  )
+                  .toList(),
+              onChanged: (v) => setState(() => county = v ?? county),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: town,
+              decoration: const InputDecoration(
+                labelText: 'Town / area',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: rent,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(
+                      labelText: 'Rent (KSh)',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: DropdownButtonFormField(
                     value: period,
                     decoration: const InputDecoration(
                       labelText: 'Rent period',
@@ -2217,15 +2287,18 @@ class _AddListingState extends State<AddListing> {
               style: TextStyle(color: Colors.black54),
             ),
             const SizedBox(height: 16),
-            FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: orange,
-                padding: const EdgeInsets.all(15),
-              ),
-              onPressed: saving ? null : save,
-              child: Text(saving ? 'Saving...' : 'Submit for approval'),
-            ),
           ],
+        ),
+        bottomNavigationBar: SafeArea(
+          minimum: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+          child: FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: orange,
+              padding: const EdgeInsets.all(15),
+            ),
+            onPressed: saving ? null : save,
+            child: Text(saving ? 'Saving...' : 'Submit for approval'),
+          ),
         ),
       );
 }
