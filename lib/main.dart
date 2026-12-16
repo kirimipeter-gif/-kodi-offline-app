@@ -2378,3 +2378,261 @@ void snack(BuildContext c, String message) {
     SnackBar(content: Text(message)),
   );
 }
+
+class PropertyDetailsPage extends StatelessWidget {
+  final Map<String, Object?> row;
+
+  const PropertyDetailsPage({
+    super.key,
+    required this.row,
+  });
+
+  List<String> _getPhotos() {
+    final saved = row['photos_json'] as String? ?? '[]';
+
+    try {
+      final decoded = jsonDecode(saved);
+      if (decoded is List) {
+        final photos = decoded
+            .whereType<String>()
+            .where((path) => path.isNotEmpty && File(path).existsSync())
+            .take(6)
+            .toList();
+
+        if (photos.isNotEmpty) return photos;
+      }
+    } catch (_) {}
+
+    final first = row['photo'] as String?;
+    if (first != null && first.isNotEmpty && File(first).existsSync()) {
+      return [first];
+    }
+
+    return [];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final photos = _getPhotos();
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Property details'),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.only(bottom: 24),
+        children: [
+          if (photos.isNotEmpty)
+            PropertyPhotoGallery(photos: photos)
+          else
+            Container(
+              height: 220,
+              color: Colors.black12,
+              alignment: Alignment.center,
+              child: const Text('No photos available'),
+            ),
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  row['title'] as String? ?? '',
+                  style: const TextStyle(
+                    fontSize: 23,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  '${row['town']}, ${row['county']} • ${row['category']}',
+                  style: const TextStyle(
+                    color: Colors.black54,
+                    fontSize: 15,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'KSh ${row['rent']} ${row['period']}',
+                  style: const TextStyle(
+                    color: orange,
+                    fontSize: 21,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const Divider(height: 28),
+                const Text(
+                  'Property description',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  row['description'] as String? ?? '',
+                  style: const TextStyle(fontSize: 16),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class PropertyPhotoGallery extends StatefulWidget {
+  final List<String> photos;
+
+  const PropertyPhotoGallery({
+    super.key,
+    required this.photos,
+  });
+
+  @override
+  State<PropertyPhotoGallery> createState() =>
+      _PropertyPhotoGalleryState();
+}
+
+class _PropertyPhotoGalleryState extends State<PropertyPhotoGallery> {
+  int currentIndex = 0;
+
+  void _enlargePhoto(int index) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => FullScreenPhotoViewer(
+          photos: widget.photos,
+          initialIndex: index,
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        SizedBox(
+          height: 260,
+          child: PageView.builder(
+            itemCount: widget.photos.length,
+            onPageChanged: (index) {
+              setState(() => currentIndex = index);
+            },
+            itemBuilder: (context, index) {
+              return GestureDetector(
+                onTap: () => _enlargePhoto(index),
+                child: Image.file(
+                  File(widget.photos[index]),
+                  width: double.infinity,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => const Center(
+                    child: Text('Photo unavailable'),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 10,
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Expanded(
+                child: Text(
+                  'Swipe left or right to view all photos. '
+                  'Tap any photo to enlarge.',
+                  style: TextStyle(fontSize: 12),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                '${currentIndex + 1} of ${widget.photos.length}',
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class FullScreenPhotoViewer extends StatefulWidget {
+  final List<String> photos;
+  final int initialIndex;
+
+  const FullScreenPhotoViewer({
+    super.key,
+    required this.photos,
+    required this.initialIndex,
+  });
+
+  @override
+  State<FullScreenPhotoViewer> createState() =>
+      _FullScreenPhotoViewerState();
+}
+
+class _FullScreenPhotoViewerState
+    extends State<FullScreenPhotoViewer> {
+  late final PageController controller;
+  late int currentIndex;
+
+  @override
+  void initState() {
+    super.initState();
+    currentIndex = widget.initialIndex;
+    controller = PageController(initialPage: widget.initialIndex);
+  }
+
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.black,
+      appBar: AppBar(
+        backgroundColor: Colors.black,
+        foregroundColor: Colors.white,
+        title: Text(
+          '${currentIndex + 1} of ${widget.photos.length}',
+        ),
+      ),
+      body: PageView.builder(
+        controller: controller,
+        itemCount: widget.photos.length,
+        onPageChanged: (index) {
+          setState(() => currentIndex = index);
+        },
+        itemBuilder: (context, index) {
+          return Center(
+            child: InteractiveViewer(
+              minScale: 1,
+              maxScale: 4,
+              child: Image.file(
+                File(widget.photos[index]),
+                fit: BoxFit.contain,
+                errorBuilder: (_, __, ___) => const Text(
+                  'Photo unavailable',
+                  style: TextStyle(color: Colors.white),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
