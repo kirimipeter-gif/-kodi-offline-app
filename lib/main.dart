@@ -2423,65 +2423,6 @@ class _AddListingState extends State<AddListing> {
                           padding: const EdgeInsets.only(right: 8),
                           child: Image.file(
                             File(f),
-                            width: 150,
-                            fit: BoxFit.cover,
-                          ),
-                        ),
-                      )
-                      .toList(),
-                ),
-              ),
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Add property')),
-        body: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            TextField(
-              controller: title,
-              decoration: const InputDecoration(
-                labelText: 'Property title',
-                border: OutlineInputBorder(),
-              ),
-            ),
-            const SizedBox(height: 12),
-            DropdownButtonFormField(
-              value: cat,
-              decoration: const InputDecoration(
-                labelText: 'Category',
-                border: OutlineInputBorder(),
-              ),
-              items: categories
-                  .map(
-                    (x) => DropdownMenuItem(
-                      value: x,
-                      child: Text(x),
-                    ),
-                  )
-                  .toList(),
-              onChanged: (v) => setState(() => cat = v ?? cat),
-            ),
-            const SizedBox(height: 12),
-            DropdownButtonFormField(
-              value: county,
-              decoration: const InputDecoration(
-                labelText: 'County',
-                border: OutlineInputBorder(),
-              ),
-              items: counties
-                  .map(
-                    (x) => DropdownMenuItem(
-                      value: x,
-                      child: Text(x),
-                    ),
-                  )
-                  .toList(),
-              onChanged: (v) => setState(() => county = v ?? county),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: town,
                  
 class AddListing extends StatefulWidget {
   final Map<String, Object?> user;
