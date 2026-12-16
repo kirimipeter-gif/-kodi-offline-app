@@ -2364,7 +2364,8 @@ return GestureDetector(
               ],
             ),
           ),
-      ],
+        ],
+      ),
     ),
   );
 }
