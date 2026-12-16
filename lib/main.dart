@@ -2420,6 +2420,139 @@ class _AddListingState extends State<AddListing> {
                       .toList(),
                 ),
               ),
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('Add property')),
+        body: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            TextField(
+              controller: title,
+              decoration: const InputDecoration(
+                labelText: 'Property title',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField(
+              value: cat,
+              decoration: const InputDecoration(
+                labelText: 'Category',
+                border: OutlineInputBorder(),
+              ),
+              items: categories
+                  .map(
+                    (x) => DropdownMenuItem(
+                      value: x,
+                      child: Text(x),
+                    ),
+                  )
+                  .toList(),
+              onChanged: (v) => setState(() => cat = v ?? cat),
+            ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField(
+              value: county,
+              decoration: const InputDecoration(
+                labelText: 'County',
+                border: OutlineInputBorder(),
+              ),
+              items: counties
+                  .map(
+                    (x) => DropdownMenuItem(
+                      value: x,
+                      child: Text(x),
+                    ),
+                  )
+                  .toList(),
+              onChanged: (v) => setState(() => county = v ?? county),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: town,
+              decoration: const InputDecoration(
+                labelText: 'Town / area',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: rent,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(
+                      labelText: 'Rent (KSh)',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: DropdownButtonFormField(
+                    value: period,
+                    decoration: const InputDecoration(
+                      labelText: 'Rent period',
+                      border: OutlineInputBorder(),
+                    ),
+                    items: [
+                      'Per month',
+                      'Per week',
+                      'Per day',
+                      'Total price'
+                    ]
+                        .map(
+                          (x) => DropdownMenuItem(
+                            value: x,
+                            child: Text(x),
+                          ),
+                        )
+                        .toList(),
+                    onChanged: (v) {
+                      setState(() => period = v ?? period);
+                    },
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: desc,
+              maxLines: 4,
+              onChanged: (_) => setState(() {}),
+              decoration: InputDecoration(
+                labelText: 'Description (maximum 250 words)',
+                helperText: '$wordCount / 250 words',
+                border: const OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: pickPhotos,
+              icon: const Icon(Icons.photo_library),
+              label: Text('Add property photos (${photos.length}/6)'),
+            ),
+            if (photos.isNotEmpty)
+              SizedBox(
+                height: 125,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  children: photos
+                      .map(
+                        (f) => Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: Image.file(
+                            File(f),
+                            width: 150,
+                            fit: BoxFit.cover,
+                          ),
+                        ),
+                      )
+                      .toList(),
+                ),
+              ),
             const SizedBox(height: 16),
             const Text(
               'Your listing will be reviewed by KODI administration before it appears to customers.',
@@ -2441,7 +2574,7 @@ class _AddListingState extends State<AddListing> {
         ),
       );
 }
-                    
+                   
 class ListingCard extends StatelessWidget {
   final Map<String, Object?> row;
   final bool isOwner;
