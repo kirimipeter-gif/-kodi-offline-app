@@ -2634,60 +2634,7 @@ class _AddListingState extends State<AddListing> {
             TextField(
               controller: desc,
               maxLines: 4,
-              onChanged: (_) => setState(() {}),
-              decoration: InputDecoration(
-                labelText: 'Description (maximum 250 words)',
-                helperText: '$wordCount / 250 words',
-                border: const OutlineInputBorder(),
-              ),
-            ),
-            const SizedBox(height: 12),
-            OutlinedButton.icon(
-              onPressed: pickPhotos,
-              icon: const Icon(Icons.photo_library),
-              label: Text('Add property photos (${photos.length}/6)'),
-            ),
-            if (photos.isNotEmpty)
-              SizedBox(
-                height: 125,
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
-                  children: photos
-                      .map(
-                        (f) => Padding(
-                          padding: const EdgeInsets.only(right: 8),
-                          child: Image.file(
-                            File(f),
-                            width: 150,
-                            fit: BoxFit.cover,
-                          ),
-                        ),
-                      )
-                      .toList(),
-                ),
-              ),
-            const SizedBox(height: 16),
-            const Text(
-              'Your listing will be reviewed by KODI administration before it appears to customers.',
-              style: TextStyle(color: Colors.black54),
-            ),
-            const SizedBox(height: 16),
-          ],
-        ),
-        bottomNavigationBar: SafeArea(
-          minimum: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-          child: FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: orange,
-              padding: const EdgeInsets.all(15),
-            ),
-            onPressed: saving ? null : save,
-            child: Text(saving ? 'Saving...' : 'Submit for approval'),
-          ),
-        ),
-      );
-}
-                   
+                 
 class ListingCard extends StatelessWidget {
   final Map<String, Object?> row;
   final bool isOwner;
