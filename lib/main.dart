@@ -1612,11 +1612,13 @@ class _MainScreenState extends State<MainScreen> {
   @override
   Widget build(BuildContext context) {
     final owner = widget.user['role'] == 'Owner';
-
+    final guest = widget.user['id'] == 'guest';
 
     final pages = owner
         ? [_ownerPage(), _profilePage()]
-        : [_browsePage()];
+        : guest
+            ? [_browsePage()]
+            : [_browsePage(), _profilePage()];
 
     return Scaffold(
       appBar: AppBar(
@@ -1629,11 +1631,12 @@ class _MainScreenState extends State<MainScreen> {
           ),
         ),
         actions: [
-          IconButton(
-            tooltip: 'Switch account',
-            onPressed: _switch,
-            icon: const Icon(Icons.switch_account),
-          ),
+          if (!guest)
+            IconButton(
+              tooltip: 'Switch account',
+              onPressed: _switch,
+              icon: const Icon(Icons.switch_account),
+            ),
           PopupMenuButton<String>(
             onSelected: _menuAction,
             itemBuilder: (_) => const [
@@ -1653,7 +1656,7 @@ class _MainScreenState extends State<MainScreen> {
       bottomNavigationBar: NavigationBar(
         selectedIndex: tab,
         onDestinationSelected: (v) {
-          if (!owner && v == 1) {
+          if (guest && v == 1) {
             widget.onLogout();
             return;
           }
@@ -1670,16 +1673,27 @@ class _MainScreenState extends State<MainScreen> {
                   label: 'Profile',
                 ),
               ]
-            : const [
-                NavigationDestination(
-                  icon: Icon(Icons.search),
-                  label: 'Explore',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.arrow_back),
-                  label: 'Back',
-                ),
-              ],
+            : guest
+                ? const [
+                    NavigationDestination(
+                      icon: Icon(Icons.search),
+                      label: 'Explore',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.arrow_back),
+                      label: 'Back',
+                    ),
+                  ]
+                : const [
+                    NavigationDestination(
+                      icon: Icon(Icons.search),
+                      label: 'Explore',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.person_outline),
+                      label: 'Profile',
+                    ),
+                  ],
       ),
     );
   }
