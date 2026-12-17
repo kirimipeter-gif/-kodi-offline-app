@@ -2251,7 +2251,7 @@ class _AddListingState extends State<AddListing> {
       );
 }
                     
-class ListingCard extends StatelessWidget {
+class ListingCard extends StatefulWidget {
   final Map<String, Object?> row;
   final bool isOwner;
   final VoidCallback? onChanged;
@@ -2332,13 +2332,187 @@ return GestureDetector(
                               row['id'] as String,
                             );
                           } else {
+
+class ListingCard extends StatefulWidget {
+  final Map<String, Object?> row;
+  final bool isOwner;
+  final VoidCallback? onChanged;
+
+  const ListingCard({
+    super.key,
+    required this.row,
+    required this.isOwner,
+    this.onChanged,
+  });
+
+  @override
+  State<ListingCard> createState() => _ListingCardState();
+}
+
+class _ListingCardState extends State<ListingCard> {
+  List<String> _getPhotos() {
+    final saved = widget.row['photos_json'] as String? ?? '[]';
+
+    try {
+      final decoded = jsonDecode(saved);
+      if (decoded is List) {
+        final photos = decoded
+            .whereType<String>()
+            .where((path) => path.isNotEmpty && File(path).existsSync())
+            .take(6)
+            .toList();
+
+        if (photos.isNotEmpty) return photos;
+      }
+    } catch (_) {}
+
+    final first = widget.row['photo'] as String?;
+    if (first != null && first.isNotEmpty && File(first).existsSync()) {
+      return [first];
+    }
+
+    return [];
+  }
+
+  void _openDetails() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => PropertyDetailsPage(row: widget.row),
+      ),
+    );
+  }
+
+  void _enlargePhoto(List<String> photos, int index) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => FullScreenPhotoViewer(
+          photos: photos,
+          initialIndex: index,
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final photos = _getPhotos();
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      margin: const EdgeInsets.only(bottom: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (photos.isNotEmpty)
+            SizedBox(
+              height: 175,
+              child: PageView.builder(
+                itemCount: photos.length,
+                itemBuilder: (context, index) {
+                  return GestureDetector(
+                    onTap: () => _enlargePhoto(photos, index),
+                    child: Image.file(
+                      File(photos[index]),
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => const Center(
+                        child: Text('Photo unavailable'),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            )
+          else
+            Container(
+              height: 175,
+              width: double.infinity,
+              color: Colors.black12,
+              alignment: Alignment.center,
+              child: const Text('No photos available'),
+            ),
+
+          if (photos.isNotEmpty)
+            const Padding(
+              padding: EdgeInsets.fromLTRB(14, 8, 14, 0),
+              child: Text(
+                'Swipe left or right to view photos. '
+                'Tap a photo to enlarge.',
+                style: TextStyle(fontSize: 12),
+              ),
+            ),
+
+          Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                GestureDetector(
+                  onTap: _openDetails,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        widget.row['title'] as String? ?? '',
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      Text(
+                        '${widget.row['town']}, '
+                        '${widget.row['county']} • '
+                        '${widget.row['category']}',
+                        style: const TextStyle(
+                          color: Colors.black54,
+                        ),
+                      ),
+                      const SizedBox(height: 5),
+                      Text(
+                        'KSh ${widget.row['rent']} '
+                        '${widget.row['period']}',
+                        style: const TextStyle(
+                          color: orange,
+                          fontSize: 17,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      if ((widget.row['description'] as String? ?? '')
+                          .isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 6),
+                          child: Text(
+                            widget.row['description'] as String,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+
+                if (widget.isOwner)
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Status: ${widget.row['status']}',
+                        ),
+                      ),
+                      PopupMenuButton<String>(
+                        onSelected: (v) async {
+                          if (v == 'Remove') {
+                            await LocalStore.instance.deleteListing(
+                              widget.row['id'] as String,
+                            );
+                          } else {
                             await LocalStore.instance.updateStatus(
-                              row['id'] as String,
+                              widget.row['id'] as String,
                               v,
                             );
                           }
 
-                          onChanged?.call();
+                          widget.onChanged?.call();
                         },
                         itemBuilder: (_) => const [
                           PopupMenuItem(
@@ -2363,7 +2537,7 @@ return GestureDetector(
                       OutlinedButton.icon(
                         onPressed: () => _contact(
                           context,
-                          'tel:${row['phone']}',
+                          'tel:${widget.row['phone']}',
                         ),
                         icon: const Icon(Icons.call),
                         label: const Text('Call owner'),
@@ -2375,7 +2549,7 @@ return GestureDetector(
                         ),
                         onPressed: () => _contact(
                           context,
-                          'https://wa.me/${(row['phone'] as String).replaceAll(RegExp(r'[^0-9]'), '')}',
+                          'https://wa.me/${(widget.row['phone'] as String).replaceAll(RegExp(r'[^0-9]'), '')}',
                         ),
                         icon: const Icon(Icons.chat),
                         label: const Text('WhatsApp'),
@@ -2387,9 +2561,8 @@ return GestureDetector(
           ),
         ],
       ),
-    ),
-  );
-}
+    );
+  }
 
   Future<void> _contact(BuildContext context, String value) async {
     final uri = Uri.parse(value);
@@ -2403,6 +2576,7 @@ return GestureDetector(
     }
   }
 }
+
 
 void snack(BuildContext c, String message) {
   ScaffoldMessenger.of(c).showSnackBar(
