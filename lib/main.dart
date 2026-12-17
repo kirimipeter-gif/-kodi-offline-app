@@ -1613,9 +1613,10 @@ class _MainScreenState extends State<MainScreen> {
   Widget build(BuildContext context) {
     final owner = widget.user['role'] == 'Owner';
 
+
     final pages = owner
         ? [_ownerPage(), _profilePage()]
-        : [_browsePage(), _profilePage()];
+        : [_browsePage()];
 
     return Scaffold(
       appBar: AppBar(
@@ -1651,7 +1652,13 @@ class _MainScreenState extends State<MainScreen> {
       body: pages[tab],
       bottomNavigationBar: NavigationBar(
         selectedIndex: tab,
-        onDestinationSelected: (v) => setState(() => tab = v),
+        onDestinationSelected: (v) {
+          if (!owner && v == 1) {
+            widget.onLogout();
+            return;
+          }
+          setState(() => tab = v);
+        },
         destinations: owner
             ? const [
                 NavigationDestination(
@@ -1669,8 +1676,8 @@ class _MainScreenState extends State<MainScreen> {
                   label: 'Explore',
                 ),
                 NavigationDestination(
-                  icon: Icon(Icons.person_outline),
-                  label: 'Profile',
+                  icon: Icon(Icons.arrow_back),
+                  label: 'Back',
                 ),
               ],
       ),
