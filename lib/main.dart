@@ -2078,8 +2078,13 @@ class _MainScreenState extends State<MainScreen> {
 
 class AddListing extends StatefulWidget {
   final Map<String, Object?> user;
+  final Map<String, Object?>? listing;
 
-  const AddListing({super.key, required this.user});
+  const AddListing({
+    super.key,
+    required this.user,
+    this.listing,
+  });
 
   @override
   State<AddListing> createState() => _AddListingState();
