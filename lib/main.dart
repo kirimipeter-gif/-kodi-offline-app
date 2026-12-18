@@ -81,6 +81,26 @@ void main() async {
   runApp(const KodiApp());
 }
 
+
+class TownAreaFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final words = newValue.text.trim().isEmpty
+        ? <String>[]
+        : newValue.text.trim().split(RegExp(r'\s+'));
+
+    if (words.length > 3) {
+      return oldValue;
+    }
+
+    return newValue;
+  }
+}
+
+
 class LocalStore {
   LocalStore._();
 
