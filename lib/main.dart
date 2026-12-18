@@ -2103,7 +2103,28 @@ class _AddListingState extends State<AddListing> {
   final List<String> photos = [];
 
   bool saving = false;
+  
+  @override
+  void initState() {
+    super.initState();
 
+    final listing = widget.listing;
+    if (listing != null) {
+      title.text = (listing['title'] ?? '').toString();
+      town.text = (listing['town'] ?? '').toString();
+      rent.text = (listing['rent'] ?? '').toString();
+      desc.text = (listing['description'] ?? '').toString();
+
+      if (categories.contains(listing['category'])) {
+        cat = listing['category'] as String;
+      }
+      if (counties.contains(listing['county'])) {
+        county = listing['county'] as String;
+      }
+      period = (listing['period'] ?? period).toString();
+    }
+  }
+  
   int get wordCount {
     return desc.text.trim().isEmpty
         ? 0
