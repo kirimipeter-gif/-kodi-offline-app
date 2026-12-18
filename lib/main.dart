@@ -2647,8 +2647,8 @@ class _PropertyPhotoGalleryState extends State<PropertyPhotoGallery> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               const Expanded(
-                child: Text(
-                                    'Swipe left or right to view all photos.',
+                child: Text(                  
+                  'Swipe left or right to view all photos.',
                   style: TextStyle(fontSize: 12),
                 ),
               ),
