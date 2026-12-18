@@ -2627,15 +2627,12 @@ class _PropertyPhotoGalleryState extends State<PropertyPhotoGallery> {
               setState(() => currentIndex = index);
             },
             itemBuilder: (context, index) {
-              return GestureDetector(
-                onTap: () => _enlargePhoto(index),
-                child: Image.file(
-                  File(widget.photos[index]),
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => const Center(
-                    child: Text('Photo unavailable'),
-                  ),
+              return Image.file(
+                File(widget.photos[index]),
+                width: double.infinity,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => const Center(
+                  child: Text('Photo unavailable'),
                 ),
               );
             },
