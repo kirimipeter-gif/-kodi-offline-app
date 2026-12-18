@@ -2355,6 +2355,9 @@ class _AddListingState extends State<AddListing> {
                   child: TextField(
                     controller: rent,
                     keyboardType: TextInputType.number,
+                    inputFormatters: [
+                      RentAmountFormatter(),
+                    ],
                     decoration: const InputDecoration(
                       labelText: 'Rent (KSh)',
                       border: OutlineInputBorder(),
