@@ -2355,25 +2355,6 @@ class _ListingCardState extends State<ListingCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (photos.isNotEmpty)
-          else
-            Container(
-              height: 175,
-              width: double.infinity,
-              color: Colors.black12,
-              alignment: Alignment.center,
-              child: const Text('No photos available'),
-            ),
-
-          if (photos.isNotEmpty)
-            const Padding(
-              padding: EdgeInsets.fromLTRB(14, 8, 14, 0),
-              child: Text(
-                'Swipe left or right to view photos. '
-                'Tap a photo to enlarge.',
-                style: TextStyle(fontSize: 12),
-              ),
-            ),
 
           Padding(
             padding: const EdgeInsets.all(14),
