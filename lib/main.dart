@@ -1919,47 +1919,78 @@ class _MainScreenState extends State<MainScreen> {
       );
 
   Widget _profilePage() => Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              widget.user['name'] as String,
-              style: const TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-              ),
+
+  Widget _profilePage() {
+    final isOwner = widget.user['role'] == 'Owner';
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            widget.user['name'] as String,
+            style: const TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.bold,
             ),
-            if ((widget.user['email'] as String).isNotEmpty)
-              Text(widget.user['email'] as String),
-            const SizedBox(height: 8),
-            Chip(label: Text(widget.user['role'] as String)),
-            const Divider(height: 32),
-            const Text(
-              'KODI. • Rent. Fast. Easy.',
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                color: orange,
-              ),
+          ),
+          if ((widget.user['email'] as String).isNotEmpty)
+            Text(widget.user['email'] as String),
+          const SizedBox(height: 8),
+          Chip(label: Text(widget.user['role'] as String)),
+          const Divider(height: 32),
+          const Text(
+            'KODI. • Rent. Fast. Easy.',
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              color: orange,
             ),
-            const SizedBox(height: 8),
-            const Text(
-              'Offline account. Your profile and property records are stored on this device. They are not shared with other phones.',
-            ),
-            const SizedBox(height: 20),
-            OutlinedButton.icon(
-              onPressed: _switch,
-              icon: const Icon(Icons.switch_account),
-              label: const Text('Switch account'),
-            ),
-            TextButton.icon(
-              onPressed: widget.onLogout,
-              icon: const Icon(Icons.logout),
-              label: const Text('Log out'),
-            ),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'Offline account. Your profile and property records are stored on this device. They are not shared with other phones.',
+          ),
+          const SizedBox(height: 20),
+
+          if (!isOwner) ...[
+            _profileOption(Icons.favorite_outline, 'My Favourites'),
+            _profileOption(Icons.bookmark_outline, 'Saved Searches'),
+            _profileOption(Icons.history, 'Recently Viewed'),
+            _profileOption(Icons.compare_arrows, 'Compare Properties'),
+            _profileOption(Icons.contact_phone_outlined, 'Contact History'),
+            _profileOption(Icons.notifications_outlined, 'Notifications'),
+            _profileOption(Icons.report_outlined, 'Report a Property'),
+            _profileOption(Icons.edit_outlined, 'Edit Profile'),
+            _profileOption(Icons.delete_outline, 'Delete Account'),
           ],
-        ),
-      );
+
+          OutlinedButton.icon(
+            onPressed: _switch,
+            icon: const Icon(Icons.switch_account),
+            label: const Text('Switch account'),
+          ),
+          TextButton.icon(
+            onPressed: widget.onLogout,
+            icon: const Icon(Icons.logout),
+            label: const Text('Log out'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _profileOption(IconData icon, String label) {
+    return ListTile(
+      leading: Icon(icon),
+      title: Text(label),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: () {
+        snack(context, '$label will be available in the online release.');
+      },
+    );
+  }
+
 
   void _menuAction(String value) {
     final messages = {
