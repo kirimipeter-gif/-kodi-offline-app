@@ -2396,6 +2396,7 @@ class _AddListingState extends State<AddListing> {
             TextField(
               controller: desc,
               maxLines: 4,
+              maxLength: 2000,
               onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
                 labelText: 'Description (maximum 250 words)',
