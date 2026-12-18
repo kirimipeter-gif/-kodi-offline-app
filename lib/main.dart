@@ -97,14 +97,14 @@ class LocalStore {
 
     db = await openDatabase(
       p.join(base.path, 'kodi_local.db'),
-      version: 3,
+      version: 4,
       onCreate: (d, v) async {
         await d.execute('''
           CREATE TABLE accounts(
             id TEXT PRIMARY KEY,
             name TEXT NOT NULL,
             phone TEXT NOT NULL,
-            email TEXT NOT NULL UNIQUE,
+            email TEXT UNIQUE,
             role TEXT NOT NULL,
             salt TEXT NOT NULL,
             pass_hash TEXT NOT NULL,
@@ -147,6 +147,7 @@ class LocalStore {
           );
         }
 
+
         if (oldVersion < 3) {
           await d.execute(
             "ALTER TABLE listings ADD COLUMN photos_json TEXT NOT NULL DEFAULT '[]'",
@@ -177,9 +178,38 @@ class LocalStore {
             )
           ''');
         }
+
+        if (oldVersion < 4) {
+          await d.execute('''
+            CREATE TABLE accounts_new(
+              id TEXT PRIMARY KEY,
+              name TEXT NOT NULL,
+              phone TEXT NOT NULL,
+              email TEXT UNIQUE,
+              role TEXT NOT NULL,
+              salt TEXT NOT NULL,
+              pass_hash TEXT NOT NULL,
+              created_at TEXT NOT NULL
+            )
+          ''');
+
+          await d.execute('''
+            INSERT INTO accounts_new
+            (id, name, phone, email, role, salt, pass_hash, created_at)
+            SELECT id, name, phone, email, role, salt, pass_hash, created_at
+            FROM accounts
+          ''');
+
+          await d.execute('DROP TABLE accounts');
+
+          await d.execute(
+            'ALTER TABLE accounts_new RENAME TO accounts',
+          );
+        }
       },
     );
   }
+
 
   Future<void> _createAdminTables(DatabaseExecutor d) async {
     await d.execute('''
@@ -233,6 +263,7 @@ class LocalStore {
     return sha256.convert(utf8.encode('$salt:$password')).toString();
   }
 
+
   Future<void> register(
     String name,
     String phone,
@@ -241,18 +272,20 @@ class LocalStore {
     String password,
   ) async {
     final salt = const Uuid().v4();
+    final emailValue = email.trim().toLowerCase();
 
     await db.insert('accounts', {
       'id': const Uuid().v4(),
-      'name': name,
-      'phone': phone,
-      'email': email.trim().toLowerCase(),
+      'name': name.trim(),
+      'phone': phone.trim(),
+      'email': emailValue.isEmpty ? null : emailValue,
       'role': role,
       'salt': salt,
       'pass_hash': hash(password, salt),
       'created_at': DateTime.now().toIso8601String(),
     });
   }
+
 
 Future<Map<String, Object?>?> login(
   String identifier,
@@ -596,70 +629,80 @@ class _AuthScreenState extends State<AuthScreen> {
   }
 
 
-Future<void> _createAccount() async {
-  final emailValue = email.text.trim();
+  Future<void> _createAccount() async {
+    final emailValue = email.text.trim();
+    final phoneValue = phone.text.trim();
 
-  if (name.text.trim().isEmpty ||
-      phone.text.trim().isEmpty ||
-      emailValue.isEmpty ||
-      password.text.isEmpty ||
-      confirmPassword.text.isEmpty) {
-    snack(context, 'Please complete all fields.');
-    return;
-  }
-
-  if (!emailValue.contains('@') || !emailValue.contains('.')) {
-    snack(context, 'Please enter a valid email address.');
-    return;
-  }
-
-  if (password.text.length < 6) {
-    snack(context, 'Password must be at least 6 characters.');
-    return;
-  }
-
-  if (password.text != confirmPassword.text) {
-    snack(context, 'The passwords do not match.');
-    return;
-  }
-
-  setState(() => busy = true);
-
-  try {
-    await LocalStore.instance.register(
-      name.text.trim(),
-      phone.text.trim(),
-      emailValue,
-      role,
-      password.text,
-    );
-
-    if (!mounted) return;
-
-    final u = await LocalStore.instance.login(
-      emailValue,
-      password.text,
-    );
-
-    if (!mounted) return;
-
-    if (u == null) {
-      snack(context, 'Account created. Please log in.');
-      setState(() => page = 'login');
-    } else {
-      widget.onLogin(u);
+    if (name.text.trim().isEmpty ||
+        phoneValue.isEmpty ||
+        password.text.isEmpty ||
+        confirmPassword.text.isEmpty) {
+      snack(context, 'Fill all fields (*).');
+      return;
     }
-  } catch (e) {
-    if (mounted) {
+
+    if (!RegExp(r'^[0-9]{10}$').hasMatch(phoneValue)) {
       snack(
         context,
-        'Could not create account. This email may already be registered.',
+        'Phone/Whatsapp number must contain exactly 10 digits.',
       );
+      return;
     }
-  } finally {
-    if (mounted) setState(() => busy = false);
+
+    if (emailValue.isNotEmpty &&
+        (!emailValue.contains('@') || !emailValue.contains('.'))) {
+      snack(context, 'Please enter a valid email address.');
+      return;
+    }
+
+    if (password.text.length < 6) {
+      snack(context, 'Password must be at least 6 characters.');
+      return;
+    }
+
+    if (password.text != confirmPassword.text) {
+      snack(context, 'The passwords do not match.');
+      return;
+    }
+
+    setState(() => busy = true);
+
+    try {
+      await LocalStore.instance.register(
+        name.text.trim(),
+        phoneValue,
+        emailValue,
+        role,
+        password.text,
+      );
+
+      if (!mounted) return;
+
+      final u = await LocalStore.instance.login(
+        phoneValue,
+        password.text,
+      );
+
+      if (!mounted) return;
+
+      if (u == null) {
+        snack(context, 'Account created. Please log in.');
+        setState(() => page = 'login');
+      } else {
+        widget.onLogin(u);
+      }
+    } catch (e) {
+      if (mounted) {
+        snack(
+          context,
+          'Could not create account. This phone number or email may already be registered.',
+        );
+      }
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
   }
-}
+
 
   Future<void> _openAdmin() async {
     final result = await Navigator.push<Map<String, Object?>>(
@@ -811,7 +854,7 @@ Widget _passwordField({
           controller: email,
           keyboardType: TextInputType.text,
           decoration: const InputDecoration(
-            labelText: 'Email or phone number',
+            labelText: 'Email/Phone/Whatsapp number',
             border: OutlineInputBorder(),
           ),
         ),
@@ -873,7 +916,7 @@ Widget _passwordField({
           controller: name,
           textCapitalization: TextCapitalization.words,
           decoration: const InputDecoration(
-            labelText: 'Full name',
+            labelText: 'Full name *',
             border: OutlineInputBorder(),
           ),
         ),
@@ -882,7 +925,7 @@ Widget _passwordField({
           controller: phone,
           keyboardType: TextInputType.phone,
           decoration: const InputDecoration(
-            labelText: 'Phone number',
+            labelText: 'Phone/Whatsapp number *',
             border: OutlineInputBorder(),
           ),
         ),
@@ -890,7 +933,7 @@ Widget _passwordField({
         DropdownButtonFormField<String>(
           value: role,
           decoration: const InputDecoration(
-            labelText: 'Account type',
+            labelText: 'Account type *',
             border: OutlineInputBorder(),
           ),
           items: ['Customer', 'Owner']
@@ -917,7 +960,7 @@ Widget _passwordField({
         const SizedBox(height: 12),
         _passwordField(
           controller: password,
-          label: 'Password (minimum 6 characters)',
+          label: 'Password * (minimum 6 characters)',
           visible: showCreatePassword,
           onToggle: () {
             setState(() => showCreatePassword = !showCreatePassword);
@@ -926,7 +969,7 @@ Widget _passwordField({
         const SizedBox(height: 12),
         _passwordField(
           controller: confirmPassword,
-          label: 'Re-enter Password',
+          label: 'Re-enter Password *',
           visible: showConfirmPassword,
           onToggle: () {
             setState(() => showConfirmPassword = !showConfirmPassword);
@@ -949,6 +992,7 @@ Widget _passwordField({
       ],
     );
   }
+
 
   Widget _forgotPasswordPage() {
     return Column(
