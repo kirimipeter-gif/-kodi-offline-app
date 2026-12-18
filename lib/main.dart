@@ -2308,65 +2308,6 @@ class ListingCard extends StatefulWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    final photo = row['photo'] as String?;
-
-return GestureDetector(
-  onTap: () {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => PropertyDetailsPage(row: row),
-      ),
-    );
-  },
-  child: Card(
-      clipBehavior: Clip.antiAlias,
-      margin: const EdgeInsets.only(bottom: 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (photo != null && File(photo).existsSync())
-            Image.file(
-              File(photo),
-              height: 175,
-              width: double.infinity,
-              fit: BoxFit.cover,
-            ),
-          Padding(
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  row['title'] as String,
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                Text(
-                  '${row['town']}, ${row['county']} • ${row['category']}',
-                  style: const TextStyle(color: Colors.black54),
-                ),
-                const SizedBox(height: 5),
-                Text(
-                  'KSh ${row['rent']} ${row['period']}',
-
-
-class ListingCard extends StatefulWidget {
-  final Map<String, Object?> row;
-  final bool isOwner;
-  final VoidCallback? onChanged;
-
-  const ListingCard({
-    super.key,
-    required this.row,
-    required this.isOwner,
-    this.onChanged,
-  });
-
-  @override
   State<ListingCard> createState() => _ListingCardState();
 }
 
