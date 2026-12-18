@@ -2352,30 +2352,7 @@ return GestureDetector(
                 const SizedBox(height: 5),
                 Text(
                   'KSh ${row['rent']} ${row['period']}',
-                  style: const TextStyle(
-                    color: orange,
-                    fontSize: 17,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                if ((row['description'] as String).isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 6),
-                    child: Text(row['description'] as String),
-                  ),
-                if (isOwner)
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text('Status: ${row['status']}'),
-                      ),
-                      PopupMenuButton<String>(
-                        onSelected: (v) async {
-                          if (v == 'Remove') {
-                            await LocalStore.instance.deleteListing(
-                              row['id'] as String,
-                            );
-                          } else {
+
 
 class ListingCard extends StatefulWidget {
   final Map<String, Object?> row;
