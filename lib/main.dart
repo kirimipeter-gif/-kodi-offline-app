@@ -101,6 +101,49 @@ class TownAreaFormatter extends TextInputFormatter {
 }
 
 
+class RentAmountFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final digits = newValue.text.replaceAll(RegExp(r'[^0-9]'), '');
+
+    if (digits.length > 12) {
+      return oldValue;
+    }
+
+    final formatted = digits.replaceAllMapped(
+      RegExp(r'\B(?=(\d{3})+(?!\d))'),
+      (match) => ',',
+    );
+
+    final digitsBeforeCursor = newValue.text
+        .substring(
+          0,
+          newValue.selection.baseOffset.clamp(0, newValue.text.length),
+        )
+        .replaceAll(RegExp(r'[^0-9]'), '')
+        .length;
+
+    var cursor = 0;
+    var counted = 0;
+
+    while (cursor < formatted.length && counted < digitsBeforeCursor) {
+      if (formatted[cursor] != ',') {
+        counted++;
+      }
+      cursor++;
+    }
+
+    return TextEditingValue(
+      text: formatted,
+      selection: TextSelection.collapsed(offset: cursor),
+    );
+  }
+}
+
+
 class LocalStore {
   LocalStore._();
 
