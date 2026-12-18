@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -2275,8 +2276,12 @@ class _AddListingState extends State<AddListing> {
             const SizedBox(height: 12),
             TextField(
               controller: town,
+              maxLength: 50,
+              inputFormatters: [
+                TownAreaFormatter(),
+              ],
               decoration: const InputDecoration(
-                labelText: 'Town / area',
+                labelText: 'Town / area (maximum 3 words)',
                 border: OutlineInputBorder(),
               ),
             ),
