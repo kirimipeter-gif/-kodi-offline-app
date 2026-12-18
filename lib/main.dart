@@ -2615,18 +2615,6 @@ class PropertyPhotoGallery extends StatefulWidget {
 class _PropertyPhotoGalleryState extends State<PropertyPhotoGallery> {
   int currentIndex = 0;
 
-  void _enlargePhoto(int index) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => FullScreenPhotoViewer(
-          photos: widget.photos,
-          initialIndex: index,
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return Column(
