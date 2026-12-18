@@ -2648,8 +2648,7 @@ class _PropertyPhotoGalleryState extends State<PropertyPhotoGallery> {
             children: [
               const Expanded(
                 child: Text(
-                  'Swipe left or right to view all photos. '
-                  'Tap any photo to enlarge.',
+                                    'Swipe left or right to view all photos.',
                   style: TextStyle(fontSize: 12),
                 ),
               ),
