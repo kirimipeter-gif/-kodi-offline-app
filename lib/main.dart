@@ -2197,7 +2197,12 @@ class _AddListingState extends State<AddListing> {
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: const Text('Add property')),
         body: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.fromLTRB(
+            16,
+            16,
+            16,
+            MediaQuery.of(context).viewInsets.bottom + 16,
+          ),
           children: [
             TextField(
               controller: title,
