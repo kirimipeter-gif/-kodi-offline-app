@@ -1918,7 +1918,6 @@ class _MainScreenState extends State<MainScreen> {
         ],
       );
 
-  Widget _profilePage() => Padding(
 
   Widget _profilePage() {
     final isOwner = widget.user['role'] == 'Owner';
