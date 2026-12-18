@@ -2232,6 +2232,7 @@ class _AddListingState extends State<AddListing> {
           children: [
             TextField(
               controller: title,
+              maxLength: 80,
               decoration: const InputDecoration(
                 labelText: 'Property title',
                 border: OutlineInputBorder(),
