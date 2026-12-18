@@ -2345,18 +2345,6 @@ class _ListingCardState extends State<ListingCard> {
     );
   }
 
-  void _enlargePhoto(List<String> photos, int index) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => FullScreenPhotoViewer(
-          photos: photos,
-          initialIndex: index,
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final photos = _getPhotos();
