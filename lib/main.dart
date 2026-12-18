@@ -2117,31 +2117,41 @@ class _AddListingState extends State<AddListing> {
 
     setState(() => saving = true);
 
-    final now = DateTime.now();
+    try {
+      final now = DateTime.now();
 
-    await LocalStore.instance.saveListing({
-      'id': const Uuid().v4(),
-      'owner_id': widget.user['id'],
-      'title': title.text.trim(),
-      'category': cat,
-      'county': county,
-      'town': town.text.trim(),
-      'rent': amount,
-      'period': period,
-      'description': desc.text.trim(),
-      'phone': widget.user['phone'],
-      'photo': photos.first,
-      'photos_json': jsonEncode(photos),
-      'listing_days': 30,
-      'starts_at': null,
-      'expires_at': null,
-      'property_fingerprint':
-          '${cat.toLowerCase()}|${county.toLowerCase()}|${town.text.trim().toLowerCase()}|${title.text.trim().toLowerCase()}',
-      'status': 'Pending approval',
-      'created_at': now.toIso8601String(),
-    });
+      await LocalStore.instance.saveListing({
+        'id': const Uuid().v4(),
+        'owner_id': widget.user['id'],
+        'title': title.text.trim(),
+        'category': cat,
+        'county': county,
+        'town': town.text.trim(),
+        'rent': amount,
+        'period': period,
+        'description': desc.text.trim(),
+        'phone': widget.user['phone'],
+        'photo': photos.first,
+        'photos_json': jsonEncode(photos),
+        'listing_days': 30,
+        'starts_at': null,
+        'expires_at': null,
+        'property_fingerprint':
+            '${cat.toLowerCase()}|${county.toLowerCase()}|${town.text.trim().toLowerCase()}|${title.text.trim().toLowerCase()}',
+        'status': 'Pending approval',
+        'created_at': now.toIso8601String(),
+      });
 
-    if (mounted) Navigator.pop(context, true);
+      if (mounted) Navigator.pop(context, true);
+    } catch (e) {
+      if (mounted) {
+        snack(context, 'Could not submit property. Please try again.');
+      }
+    } finally {
+      if (mounted) {
+        setState(() => saving = false);
+      }
+    }
   }
 
   @override
