@@ -2356,25 +2356,6 @@ class _ListingCardState extends State<ListingCard> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (photos.isNotEmpty)
-            SizedBox(
-              height: 175,
-              child: PageView.builder(
-                itemCount: photos.length,
-                itemBuilder: (context, index) {
-                  return GestureDetector(
-                    onTap: () => _enlargePhoto(photos, index),
-                    child: Image.file(
-                      File(photos[index]),
-                      width: double.infinity,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => const Center(
-                        child: Text('Photo unavailable'),
-                      ),
-                    ),
-                  );
-                },
-              ),
-            )
           else
             Container(
               height: 175,
