@@ -2004,7 +2004,7 @@ class _MainScreenState extends State<MainScreen> {
               fontWeight: FontWeight.bold,
             ),
           ),
-          if ((widget.user['email'] as String).isNotEmpty)
+          if ((widget.user['email'] as String?)?.isNotEmpty == true)
             Text(widget.user['email'] as String),
           const SizedBox(height: 8),
           Chip(label: Text(widget.user['role'] as String)),
