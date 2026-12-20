@@ -2622,20 +2622,45 @@ if (photos.isNotEmpty)
                         ),
                       ),
                       PopupMenuButton<String>(
-                        onSelected: (v) async {
-                          if (v == 'Remove') {
-                            await LocalStore.instance.deleteListing(
-                              widget.row['id'] as String,
-                            );
-                          } else {
-                            await LocalStore.instance.updateStatus(
-                              widget.row['id'] as String,
-                              v,
-                            );
-                          }
+onSelected: (v) async {
+  if (v == 'Remove') {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Remove listing?'),
+        content: const Text(
+          'Are you sure you want to permanently remove this listing? '
+          'This action cannot be undone.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () =>
+                Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () =>
+                Navigator.pop(dialogContext, true),
+            child: const Text('Remove'),
+          ),
+        ],
+      ),
+    );
 
-                          widget.onChanged?.call();
-                        },
+    if (confirm != true) return;
+
+    await LocalStore.instance.deleteListing(
+      widget.row['id'] as String,
+    );
+  } else {
+    await LocalStore.instance.updateStatus(
+      widget.row['id'] as String,
+      v,
+    );
+  }
+
+  widget.onChanged?.call();
+},
                         itemBuilder: (_) => const [
                           PopupMenuItem(
                             value: 'Pending approval',
