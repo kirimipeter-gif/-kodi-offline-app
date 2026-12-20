@@ -1724,6 +1724,19 @@ class _MainScreenState extends State<MainScreen> {
   String county = '';
 
   @override
+  void didUpdateWidget(covariant MainScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (oldWidget.user['id'] != widget.user['id'] ||
+        oldWidget.user['role'] != widget.user['role']) {
+      tab = 0;
+      search = '';
+      category = '';
+      county = '';
+    }
+  }
+  
+  @override
   Widget build(BuildContext context) {
     final owner = widget.user['role'] == 'Owner';
     final guest = widget.user['id'] == 'guest';
