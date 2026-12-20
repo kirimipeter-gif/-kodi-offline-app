@@ -2121,7 +2121,9 @@ class _MainScreenState extends State<MainScreen> {
               (a) => ListTile(
                 leading: const Icon(Icons.account_circle),
                 title: Text(a['name'] as String),
-                subtitle: Text('${a['role']} • ${a['email']}'),
+subtitle: Text(
+  '${a['role']} • ${a['email'] ?? 'No email added'}',
+),
                 onTap: () {
                   Navigator.pop(ctx);
                   widget.onSwitch(a);
