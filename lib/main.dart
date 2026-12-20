@@ -988,6 +988,10 @@ Widget _passwordField({
         TextField(
           controller: phone,
           keyboardType: TextInputType.phone,
+          inputFormatters: [
+            FilteringTextInputFormatter.digitsOnly,
+            LengthLimitingTextInputFormatter(10),
+          ],
           decoration: const InputDecoration(
             labelText: 'Phone/Whatsapp number *',
             border: OutlineInputBorder(),
