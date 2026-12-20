@@ -2420,7 +2420,26 @@ class _AddListingState extends State<AddListing> {
               controller: desc,
               maxLines: 4,
               maxLength: 2000,
-              onChanged: (_) => setState(() {}),
+onChanged: (value) {
+  final words = value.trim().isEmpty
+      ? <String>[]
+      : value.trim().split(RegExp(r'\s+'));
+
+  if (words.length > LocalStore.maxDescriptionWords) {
+    final limited = words
+        .take(LocalStore.maxDescriptionWords)
+        .join(' ');
+
+    desc.value = TextEditingValue(
+      text: limited,
+      selection: TextSelection.collapsed(
+        offset: limited.length,
+      ),
+    );
+  }
+
+  setState(() {});
+},
               decoration: InputDecoration(
                 labelText: 'Description (maximum 250 words)',
                 helperText: '$wordCount / 250 words',
