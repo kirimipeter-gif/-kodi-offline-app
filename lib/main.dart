@@ -2017,6 +2017,8 @@ class _MainScreenState extends State<MainScreen> {
               fontWeight: FontWeight.bold,
             ),
           ),
+          if ((widget.user['phone'] as String?)?.isNotEmpty == true)
+            Text(widget.user['phone'] as String),
           if ((widget.user['email'] as String?)?.isNotEmpty == true)
             Text(widget.user['email'] as String),
           const SizedBox(height: 8),
