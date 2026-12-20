@@ -2550,7 +2550,22 @@ class _ListingCardState extends State<ListingCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-
+if (photos.isNotEmpty)
+  GestureDetector(
+    onTap: _openDetails,
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 0),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(8),
+        child: Image.file(
+          File(photos.first),
+          width: 110,
+          height: 90,
+          fit: BoxFit.cover,
+        ),
+      ),
+    ),
+  ),
           Padding(
             padding: const EdgeInsets.all(14),
             child: Column(
