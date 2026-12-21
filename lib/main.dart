@@ -2001,16 +2001,6 @@ class _MainScreenState extends State<MainScreen> {
                   );
                 }
 
-  final title = TextEditingController();
-  final town = TextEditingController();
-  final rent = TextEditingController();
-  final salePrice = TextEditingController();
-  final desc = TextEditingController();
-
-  String cat = categories.first;
-  String county = 'Mombasa';
-  String period = 'Per month';
-  String transactionType = 'Rental';
                   padding: const EdgeInsets.all(12),
                   itemCount: rows.length,
                   itemBuilder: (c, i) => ListingCard(
