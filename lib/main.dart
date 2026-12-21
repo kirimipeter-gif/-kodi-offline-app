@@ -2454,6 +2454,83 @@ onChanged: (value) {
                       .toList(),
                 ),
               ),
+             const SizedBox(height: 20),
+            const Text(
+              'SELECT LISTING TYPE',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+            RadioListTile<String>(
+              title: const Text('RENT'),
+              value: 'Rental',
+              groupValue: transactionType,
+              activeColor: orange,
+              onChanged: (value) {
+                setState(() => transactionType = value!);
+              },
+            ),
+            RadioListTile<String>(
+              title: const Text('SALE'),
+              value: 'Sale',
+              groupValue: transactionType,
+              activeColor: orange,
+              onChanged: (value) {
+                setState(() => transactionType = value!);
+              },
+            ),
+            if (transactionType == 'Rental') ...[
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: rent,
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [RentAmountFormatter()],
+                      decoration: const InputDecoration(
+                        labelText: 'Rent (KSh)',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: DropdownButtonFormField(
+                      value: period,
+                      decoration: const InputDecoration(
+                        labelText: 'Rent period',
+                        border: OutlineInputBorder(),
+                      ),
+                      items: [
+                        'Per month',
+                        'Per week',
+                        'Per day',
+                        'Total price',
+                      ].map((x) => DropdownMenuItem(
+                        value: x,
+                        child: Text(x),
+                      )).toList(),
+                      onChanged: (v) {
+                        setState(() => period = v ?? period);
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ] else ...[
+              TextField(
+                controller: salePrice,
+                keyboardType: TextInputType.number,
+                inputFormatters: [RentAmountFormatter()],
+                decoration: const InputDecoration(
+                  labelText: 'Sale price (KSh)',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'Buy & Sale submission will be enabled in a later build.',
+                style: TextStyle(color: Colors.black54),
+              ),
+            ],      
             const SizedBox(height: 16),
             const Text(
               'Your listing will be reviewed by KODI administration before it appears to customers.',
