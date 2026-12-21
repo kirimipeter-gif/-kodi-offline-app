@@ -2205,11 +2205,13 @@ class _AddListingState extends State<AddListing> {
   final title = TextEditingController();
   final town = TextEditingController();
   final rent = TextEditingController();
+  final salePrice = TextEditingController();
   final desc = TextEditingController();
 
   String cat = categories.first;
   String county = 'Mombasa';
   String period = 'Per month';
+  String transactionType = 'Rental';
 
   final List<String> photos = [];
 
