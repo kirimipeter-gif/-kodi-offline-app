@@ -2001,15 +2001,16 @@ class _MainScreenState extends State<MainScreen> {
                   );
                 }
 
-                final rows = s.data!;
+  final title = TextEditingController();
+  final town = TextEditingController();
+  final rent = TextEditingController();
+  final salePrice = TextEditingController();
+  final desc = TextEditingController();
 
-                if (rows.isEmpty) {
-                  return const Center(
-                    child: Text('You have not added a property yet.'),
-                  );
-                }
-
-                return ListView.builder(
+  String cat = categories.first;
+  String county = 'Mombasa';
+  String period = 'Per month';
+  String transactionType = 'Rental';
                   padding: const EdgeInsets.all(12),
                   itemCount: rows.length,
                   itemBuilder: (c, i) => ListingCard(
