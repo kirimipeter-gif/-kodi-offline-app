@@ -580,7 +580,9 @@ class KodiApp extends StatefulWidget {
 
 class _KodiAppState extends State<KodiApp> {
   Map<String, Object?>? user;
-
+  
+  ThemeMode themeMode = ThemeMode.light;
+  
   void _browseAsGuest() {
     setState(() {
       user = {
