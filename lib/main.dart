@@ -2398,50 +2398,7 @@ class _AddListingState extends State<AddListing> {
               ),
             ),
             const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: rent,
-                    keyboardType: TextInputType.number,
-                    inputFormatters: [
-                      RentAmountFormatter(),
-                    ],
-                    decoration: const InputDecoration(
-                      labelText: 'Rent (KSh)',
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: DropdownButtonFormField(
-                    value: period,
-                    decoration: const InputDecoration(
-                      labelText: 'Rent period',
-                      border: OutlineInputBorder(),
-                    ),
-                    items: [
-                      'Per month',
-                      'Per week',
-                      'Per day',
-                      'Total price'
-                    ]
-                        .map(
-                          (x) => DropdownMenuItem(
-                            value: x,
-                            child: Text(x),
-                          ),
-                        )
-                        .toList(),
-                    onChanged: (v) {
-                      setState(() => period = v ?? period);
-                    },
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
+
             TextField(
               controller: desc,
               maxLines: 4,
