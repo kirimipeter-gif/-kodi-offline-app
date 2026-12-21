@@ -1767,11 +1767,11 @@ class _MainScreenState extends State<MainScreen> {
             onSelected: _menuAction,
             itemBuilder: (_) => const [
               PopupMenuItem(value: 'settings', child: Text('Settings')),
-              PopupMenuItem(value: 'theme', child: Text('Dark / Light mode')),
               PopupMenuItem(value: 'version', child: Text('App version')),
               PopupMenuItem(value: 'help', child: Text('Help & FAQs')),
               PopupMenuItem(value: 'contact', child: Text('Contact us')),
               PopupMenuItem(value: 'about', child: Text('About KODI.')),
+              PopupMenuItem(value: 'notifications', child: Text('Notifications')),
               PopupMenuItem(value: 'terms', child: Text('Terms & Conditions')),
               PopupMenuItem(value: 'privacy', child: Text('Privacy Policy')),
             ],
