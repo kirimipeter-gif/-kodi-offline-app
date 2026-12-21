@@ -609,6 +609,15 @@ class _KodiAppState extends State<KodiApp> {
           ),
           useMaterial3: true,
         ),
+        darkTheme: ThemeData(
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: orange,
+            brightness: Brightness.dark,
+          ),
+          brightness: Brightness.dark,
+          useMaterial3: true,
+        ),
+        themeMode: themeMode,
         home: user == null
             ? AuthScreen(
                 onLogin: (u) => setState(() => user = u),
