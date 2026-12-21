@@ -1324,8 +1324,7 @@ class _AdminScreenState extends State<AdminScreen> {
           actions: [
             IconButton(
               tooltip: 'Lock administrator',
-              onPressed: widget.onLogout,
-              icon: const Icon(Icons.lock),
+onPressed: () => confirmLogout(context, widget.onLogout),              icon: const Icon(Icons.lock),
             ),
           ],
         ),
@@ -2064,7 +2063,7 @@ class _MainScreenState extends State<MainScreen> {
             label: const Text('Switch account'),
           ),
           TextButton.icon(
-            onPressed: widget.onLogout,
+onPressed: () => confirmLogout(context, widget.onLogout),
             icon: const Icon(Icons.logout),
             label: const Text('Log out'),
           ),
@@ -2729,6 +2728,37 @@ void snack(BuildContext c, String message) {
   ScaffoldMessenger.of(c).showSnackBar(
     SnackBar(content: Text(message)),
   );
+}
+
+Future<void> confirmLogout(
+  BuildContext context,
+  VoidCallback onLogout,
+) async {
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: const Text('Log out?'),
+      content: const Text(
+        'Are you sure you want to log out?',
+      ),
+      actions: [
+        TextButton(
+          onPressed: () =>
+              Navigator.of(dialogContext).pop(false),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () =>
+              Navigator.of(dialogContext).pop(true),
+          child: const Text('Log out'),
+        ),
+      ],
+    ),
+  );
+
+  if (confirmed == true) {
+    onLogout();
+  }
 }
 
 class PropertyDetailsPage extends StatelessWidget {
