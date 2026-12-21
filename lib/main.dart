@@ -863,7 +863,20 @@ Widget _passwordField({
           ),
           onPressed: widget.onBrowseGuest,
           icon: const Icon(Icons.search),
-          label: const Text('Browse Properties'),
+          label: const Text('Browse Rent'),
+        ),
+        const SizedBox(height: 12),
+        OutlinedButton.icon(
+          style: OutlinedButton.styleFrom(
+            foregroundColor: orange,
+            padding: const EdgeInsets.all(16),
+          ),
+          onPressed: () => snack(
+            context,
+            'Property Buy & Sale browsing will be added next.',
+          ),
+          icon: const Icon(Icons.home_work_outlined),
+          label: const Text('Browse Buy & Sale'),
         ),
         const SizedBox(height: 12),
         OutlinedButton(
