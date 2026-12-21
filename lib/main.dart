@@ -2273,6 +2273,14 @@ class _AddListingState extends State<AddListing> {
   }
 
   Future<void> save() async {
+    if (transactionType == 'Sale') {
+      snack(
+        context,
+        'Buy & Sale submission is not available yet.',
+      );
+      return;
+    }
+    
     final amount = double.tryParse(rent.text.replaceAll(',', ''));
 
     if (title.text.trim().isEmpty ||
