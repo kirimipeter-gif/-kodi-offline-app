@@ -161,7 +161,7 @@ class LocalStore {
 
     db = await openDatabase(
       p.join(base.path, 'kodi_local.db'),
-      version: 4,
+      version: 5,
       onCreate: (d, v) async {
         await d.execute('''
           CREATE TABLE accounts(
@@ -188,6 +188,7 @@ class LocalStore {
             period TEXT NOT NULL,
             description TEXT NOT NULL,
             phone TEXT NOT NULL,
+            transaction_type TEXT NOT NULL DEFAULT 'Rental',
             photo TEXT,
             photos_json TEXT NOT NULL DEFAULT '[]',
             listing_days INTEGER NOT NULL DEFAULT 30,
@@ -270,9 +271,13 @@ class LocalStore {
             'ALTER TABLE accounts_new RENAME TO accounts',
           );
         }
+
+        if (oldVersion < 5) {
+          await d.execute(
+            "ALTER TABLE listings ADD COLUMN transaction_type TEXT NOT NULL DEFAULT 'Rental'",
+          );
+        }
       },
-    );
-  }
 
 
   Future<void> _createAdminTables(DatabaseExecutor d) async {
