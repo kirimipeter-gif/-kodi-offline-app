@@ -377,6 +377,17 @@ Future<Map<String, Object?>?> login(
     return db.query('accounts', orderBy: 'created_at DESC');
   }
 
+  Future<Map<String, Object?>?> accountById(String id) async {
+    final rows = await db.query(
+      'accounts',
+      where: 'id=?',
+      whereArgs: [id],
+      limit: 1,
+    );
+
+    return rows.isEmpty ? null : rows.first;
+  }  
+  
   Future<bool> adminExists() async {
     return (await db.query('admin_credentials', limit: 1)).isNotEmpty;
   }
