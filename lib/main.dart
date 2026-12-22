@@ -2585,6 +2585,19 @@ class ListingCard extends StatefulWidget {
 }
 
 class _ListingCardState extends State<ListingCard> {
+  late Future<Map<String, Object?>?> _ownerFuture;
+
+  @override
+  void initState() {
+    super.initState();
+
+    final ownerId = widget.row['owner_id'] as String?;
+
+    _ownerFuture = ownerId == null || ownerId.isEmpty
+        ? Future.value(null)
+        : LocalStore.instance.accountById(ownerId);
+  }  
+  
   List<String> _getPhotos() {
     final saved = widget.row['photos_json'] as String? ?? '[]';
 
