@@ -2704,6 +2704,34 @@ if (photos.isNotEmpty)
                   ),
                 ),
 
+                FutureBuilder<Map<String, Object?>?>(
+                  future: _ownerFuture,
+                  builder: (context, snapshot) {
+                    final owner = snapshot.data;
+                    final ownerName =
+                        owner?['name'] as String? ?? 'Not available';
+                    final ownerPhone =
+                        owner?['phone'] as String? ??
+                        widget.row['phone'] as String? ??
+                        '';
+                    final ownerEmail =
+                        owner?['email'] as String? ?? '';
+
+                    return Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Owner: $ownerName'),
+                          Text('Phone / WhatsApp: $ownerPhone'),
+                          if (ownerEmail.isNotEmpty)
+                            Text('Email: $ownerEmail'),
+                        ],
+                      ),
+                    );
+                  },
+                ),   
+                
                 if (widget.isOwner)
                   Row(
                     children: [
