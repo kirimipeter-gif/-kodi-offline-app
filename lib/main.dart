@@ -2001,6 +2001,15 @@ class _MainScreenState extends State<MainScreen> {
                   );
                 }
 
+                final rows = s.data!;
+
+                if (rows.isEmpty) {
+                  return const Center(
+                    child: Text('You have not added any properties yet.'),
+                  );
+                }
+
+                return ListView.builder(
                   padding: const EdgeInsets.all(12),
                   itemCount: rows.length,
                   itemBuilder: (c, i) => ListingCard(
@@ -2014,6 +2023,7 @@ class _MainScreenState extends State<MainScreen> {
           ),
         ],
       );
+}
 
 
   Widget _profilePage() {
