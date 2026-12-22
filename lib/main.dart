@@ -278,7 +278,8 @@ class LocalStore {
           );
         }
       },
-
+    );
+  }
 
   Future<void> _createAdminTables(DatabaseExecutor d) async {
     await d.execute('''
