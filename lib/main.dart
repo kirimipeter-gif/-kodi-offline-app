@@ -2325,6 +2325,7 @@ class _AddListingState extends State<AddListing> {
       await LocalStore.instance.saveListing({
         'id': const Uuid().v4(),
         'owner_id': widget.user['id'],
+        'transaction_type': transactionType,
         'title': title.text.trim(),
         'category': cat,
         'county': county,
