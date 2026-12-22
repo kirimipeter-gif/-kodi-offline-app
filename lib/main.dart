@@ -2023,7 +2023,6 @@ class _MainScreenState extends State<MainScreen> {
           ),
         ],
       );
-}
 
 
   Widget _profilePage() {
