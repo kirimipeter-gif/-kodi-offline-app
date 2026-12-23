@@ -3008,20 +3008,66 @@ class _ListingCardState extends State<ListingCard> {
               SizedBox(
                 width: 110,
                 height: 90,
-                child: photos.isNotEmpty
-                    ? Image.file(
-                        File(photos.first),
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => Container(
-                          color: Colors.black12,
-                          child: const Icon(Icons.image_not_supported),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    photos.isNotEmpty
+                        ? Image.file(
+                            File(photos.first),
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => Container(
+                              color: Colors.black12,
+                              child: const Icon(Icons.image_not_supported),
+                            ),
+                          )
+                        : Container(
+                            color: Colors.black12,
+                            child: const Icon(Icons.image_not_supported),
+                          ),
+                    Positioned(
+                      top: 2,
+                      right: 2,
+                      child: Material(
+                        color: Colors.white.withOpacity(0.9),
+                        borderRadius: BorderRadius.circular(20),
+                        child: InkWell(
+                          onTap: widget.customerId == null || _hasLiked
+                              ? null
+                              : _confirmLike,
+                          borderRadius: BorderRadius.circular(20),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 5,
+                              vertical: 3,
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  _hasLiked
+                                      ? Icons.favorite
+                                      : Icons.favorite_border,
+                                  color: Colors.amber,
+                                  size: 18,
+                                ),
+                                const SizedBox(width: 3),
+                                Text(
+                                  '$_likeCount',
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
-                      )
-                    : Container(
-                        color: Colors.black12,
-                        child: const Icon(Icons.image_not_supported),
                       ),
+                    ),
+                  ],
+                ),
               ),
+              
               const SizedBox(height: 2),
 
               SizedBox(
