@@ -2537,18 +2537,22 @@ onChanged: (value) {
               value: 'Rental',
               groupValue: transactionType,
               activeColor: orange,
-              onChanged: (value) {
-                setState(() => transactionType = value!);
-              },
+              onChanged: widget.listing == null
+                  ? (value) {
+                      setState(() => transactionType = value!);
+                    }
+                  : null,
             ),
             RadioListTile<String>(
               title: const Text('SALE'),
               value: 'Sale',
               groupValue: transactionType,
               activeColor: orange,
-              onChanged: (value) {
-                setState(() => transactionType = value!);
-              },
+              onChanged: widget.listing == null
+                  ? (value) {
+                      setState(() => transactionType = value!);
+                    }
+                  : null,
             ),
             if (transactionType == 'Rental') ...[
               Row(
