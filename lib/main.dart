@@ -2400,7 +2400,7 @@ class MyLikesPage extends StatelessWidget {
 
           if (snapshot.hasError) {
             return const Center(
-              child: Text('Could not load your favourites.'),
+              child: Text('Could not load your Likes.'),
             );
           }
 
