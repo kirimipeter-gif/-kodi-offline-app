@@ -3198,7 +3198,7 @@ class _EnlargedPropertyViewState
 
     currentIndex = photos.isEmpty
         ? 0
-        : widget.initialIndex.clamp(0, photos.length - 1);
+: widget.initialIndex.clamp(0, photos.length - 1).toInt();
 
     _pageController = PageController(
       initialPage: currentIndex,
