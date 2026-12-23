@@ -178,7 +178,7 @@ class LocalStore {
 
     db = await openDatabase(
       p.join(base.path, 'kodi_local.db'),
-      version: 5,
+      version: 6,
       onCreate: (d, v) async {
         await d.execute('''
           CREATE TABLE accounts(
@@ -217,6 +217,14 @@ class LocalStore {
           )
         ''');
 
+         await d.execute('''
+          CREATE TABLE favourites(
+            customer_id TEXT NOT NULL,
+            listing_id TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            PRIMARY KEY(customer_id, listing_id)
+          )
+        ''');       
         await _createAdminTables(d);
       },
       onUpgrade: (d, oldVersion, newVersion) async {
@@ -293,6 +301,17 @@ class LocalStore {
           await d.execute(
             "ALTER TABLE listings ADD COLUMN transaction_type TEXT NOT NULL DEFAULT 'Rental'",
           );
+        }
+
+        if (oldVersion < 6) {
+          await d.execute('''
+            CREATE TABLE favourites(
+              customer_id TEXT NOT NULL,
+              listing_id TEXT NOT NULL,
+              created_at TEXT NOT NULL,
+              PRIMARY KEY(customer_id, listing_id)
+            )
+          ''');
         }
       },
     );
