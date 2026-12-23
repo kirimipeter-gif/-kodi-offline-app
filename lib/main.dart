@@ -2375,10 +2375,10 @@ subtitle: Text(
   }
 }
 
-class FavouritesPage extends StatelessWidget {
+class MyLikesPage extends StatelessWidget {
   final String customerId;
 
-  const FavouritesPage({
+  const MyLikesPage({
     super.key,
     required this.customerId,
   });
