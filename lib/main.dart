@@ -3162,15 +3162,15 @@ class PropertyDetailsPage extends StatelessWidget {
                     fontSize: 15,
                   ),
                 ),
-                const SizedBox(height: 12),
-                Text(
-                  'KSh ${row['rent']} ${row['period']}',
-                  style: const TextStyle(
-                    color: orange,
-                    fontSize: 21,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
+const SizedBox(height: 12),
+Text(
+  'KSh ${formatRentAmount(row['rent'])} ${row['period']}',
+  style: const TextStyle(
+    color: orange,
+    fontSize: 21,
+    fontWeight: FontWeight.bold,
+  ),
+),
                 const Divider(height: 28),
                 const Text(
                   'Property description',
