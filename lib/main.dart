@@ -2420,7 +2420,7 @@ class _AddListingState extends State<AddListing> {
               ),
             ),
             const SizedBox(height: 12),
-            DropdownButtonFormField(
+DropdownButtonFormField<String>(
               value: cat,
               decoration: const InputDecoration(
                 labelText: 'Category',
@@ -2428,7 +2428,7 @@ class _AddListingState extends State<AddListing> {
               ),
               items: categories
                   .map(
-                    (x) => DropdownMenuItem(
+(x) => DropdownMenuItem<String>(
                       value: x,
                       child: Text(x),
                     ),
@@ -2439,7 +2439,7 @@ class _AddListingState extends State<AddListing> {
                   : null,
             ),
             const SizedBox(height: 12),
-            DropdownButtonFormField(
+DropdownButtonFormField<String>(
               value: county,
               decoration: const InputDecoration(
                 labelText: 'County',
@@ -2447,7 +2447,7 @@ class _AddListingState extends State<AddListing> {
               ),
               items: counties
                   .map(
-                    (x) => DropdownMenuItem(
+(x) => DropdownMenuItem<String>(
                       value: x,
                       child: Text(x),
                     ),
