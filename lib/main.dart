@@ -2387,7 +2387,7 @@ class MyLikesPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('My Favourites'),
+        title: const Text('My Likes'),
       ),
       body: FutureBuilder<List<Map<String, Object?>>>(
         future: LocalStore.instance.favouriteListings(customerId),
