@@ -2283,7 +2283,7 @@ onPressed: () => confirmLogout(context, widget.onLogout),
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (_) => FavouritesPage(
+              builder: (_) => MyLikesPage(
                 customerId: widget.user['id'] as String,
               ),
             ),
