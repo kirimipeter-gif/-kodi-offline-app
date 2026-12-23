@@ -2848,7 +2848,7 @@ if (photos.isNotEmpty)
                       ),
                       const SizedBox(height: 5),
                       Text(
-                        'KSh ${widget.row['rent']} '
+'KSh ${formatRentAmount(widget.row['rent'])} '
                         '${widget.row['period']}',
                         style: const TextStyle(
                           color: orange,
