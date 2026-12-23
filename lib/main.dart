@@ -2279,7 +2279,7 @@ onPressed: () => confirmLogout(context, widget.onLogout),
       title: Text(label),
       trailing: const Icon(Icons.chevron_right),
       onTap: () {
-        if (label == 'My Favourites') {
+        if (label == 'My Likes') {
           Navigator.push(
             context,
             MaterialPageRoute(
