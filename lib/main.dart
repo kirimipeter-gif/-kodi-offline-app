@@ -2879,6 +2879,8 @@ class ListingCard extends StatefulWidget {
 
 class _ListingCardState extends State<ListingCard> {
   late Future<Map<String, Object?>?> _ownerFuture;
+  int _likeCount = 0;
+  bool _hasLiked = false;
 
   @override
   void initState() {
@@ -2889,7 +2891,31 @@ class _ListingCardState extends State<ListingCard> {
     _ownerFuture = ownerId == null || ownerId.isEmpty
         ? Future.value(null)
         : LocalStore.instance.accountById(ownerId);
-  }  
+
+    _loadLikeData();
+  }
+
+  Future<void> _loadLikeData() async {
+    final listingId = widget.row['id']?.toString() ?? '';
+
+    if (listingId.isEmpty) return;
+
+    final count = await LocalStore.instance.likeCount(listingId);
+
+    final hasLiked = widget.customerId == null
+        ? false
+        : await LocalStore.instance.hasLiked(
+            widget.customerId!,
+            listingId,
+          );
+
+    if (!mounted) return;
+
+    setState(() {
+      _likeCount = count;
+      _hasLiked = hasLiked;
+    });
+  }
   
   List<String> _getPhotos() {
     final saved = widget.row['photos_json'] as String? ?? '[]';
