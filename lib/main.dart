@@ -2728,6 +2728,7 @@ class _ListingCardState extends State<ListingCard> {
                       ),
               ),
               const SizedBox(height: 2),
+
               SizedBox(
                 width: 110,
                 child: Text(
@@ -2740,7 +2741,45 @@ class _ListingCardState extends State<ListingCard> {
                   ),
                 ),
               ),
-            ],
+              FutureBuilder<Map<String, Object?>?>(
+                future: _ownerFuture,
+                builder: (context, snapshot) {
+                  final owner = snapshot.data;
+                  final ownerName =
+                      owner?['name'] as String? ?? '';
+                  final ownerPhone =
+                      owner?['phone'] as String? ??
+                      widget.row['phone'] as String? ??
+                      '';
+
+                  return SizedBox(
+                    width: 110,
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Column(
+                        crossAxisAlignment:
+                            CrossAxisAlignment.start,
+                        children: [
+                          if (ownerName.isNotEmpty)
+                            Text(
+                              'Owner: $ownerName',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontSize: 9),
+                            ),
+                          if (ownerPhone.isNotEmpty)
+                            Text(
+                              'Phone: $ownerPhone',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontSize: 9),
+                            ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
           ),
         ),
       );
