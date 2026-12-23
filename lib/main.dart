@@ -3064,7 +3064,20 @@ class PropertyDetailsPage extends StatelessWidget {
         padding: const EdgeInsets.only(bottom: 24),
         children: [
           if (photos.isNotEmpty)
-            PropertyPhotoGallery(photos: photos)
+            PropertyPhotoGallery(
+              photos: photos,
+              onPhotoTap: (index) {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => EnlargedPropertyView(
+                      row: row,
+                      initialIndex: index,
+                    ),
+                  ),
+                );
+              },
+            )
           else
             Container(
               height: 220,
