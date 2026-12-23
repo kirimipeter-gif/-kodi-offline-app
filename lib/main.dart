@@ -2434,7 +2434,9 @@ class _AddListingState extends State<AddListing> {
                     ),
                   )
                   .toList(),
-              onChanged: (v) => setState(() => cat = v ?? cat),
+              onChanged: widget.listing == null
+                  ? (v) => setState(() => cat = v ?? cat)
+                  : null,
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField(
@@ -2451,11 +2453,14 @@ class _AddListingState extends State<AddListing> {
                     ),
                   )
                   .toList(),
-              onChanged: (v) => setState(() => county = v ?? county),
+              onChanged: widget.listing == null
+                  ? (v) => setState(() => county = v ?? county)
+                  : null,
             ),
             const SizedBox(height: 12),
             TextField(
               controller: town,
+              readOnly: widget.listing != null,
               maxLength: 50,
               inputFormatters: [
                 TownAreaFormatter(),
