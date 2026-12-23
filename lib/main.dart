@@ -891,7 +891,7 @@ class _AuthScreenState extends State<AuthScreen> {
       return;
     }
 
-    if (!RegExp(r'^[0-9]{10}$').hasMatch(phoneValue)) {
+    if (!RegExp('^[0-9]{10}\$').hasMatch(phoneValue)) {
       snack(
         context,
         'Phone/Whatsapp number must contain exactly 10 digits.',
