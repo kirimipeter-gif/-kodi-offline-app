@@ -2916,6 +2916,47 @@ class _ListingCardState extends State<ListingCard> {
       _hasLiked = hasLiked;
     });
   }
+
+  Future<void> _confirmLike() async {
+    final customerId = widget.customerId;
+    final listingId = widget.row['id']?.toString() ?? '';
+
+    if (customerId == null ||
+        listingId.isEmpty ||
+        _hasLiked) {
+      return;
+    }
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Like this property?'),
+        content: const Text(
+          'You can Like a property only once. '
+          'This action cannot be undone.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Confirm Like'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+
+    await LocalStore.instance.addLike(
+      customerId,
+      listingId,
+    );
+
+    await _loadLikeData();
+  }
   
   List<String> _getPhotos() {
     final saved = widget.row['photos_json'] as String? ?? '[]';
@@ -3089,7 +3130,7 @@ if (photos.isNotEmpty)
                       ),
                       const SizedBox(height: 5),
                       Text(
-'KSh ${formatRentAmount(widget.row['rent'])} '
+                        'KSh ${formatRentAmount(widget.row['rent'])} '
                         '${widget.row['period']}',
                         style: const TextStyle(
                           color: orange,
