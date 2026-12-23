@@ -3122,6 +3122,7 @@ class _ListingCardState extends State<ListingCard> {
                   );
                 },
               ),
+            ],
           ),
         ),
       );
