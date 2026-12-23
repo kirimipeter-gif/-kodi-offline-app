@@ -3136,6 +3136,279 @@ class PropertyDetailsPage extends StatelessWidget {
   }
 }
 
+
+class EnlargedPropertyView extends StatefulWidget {
+  final Map<String, Object?> row;
+  final int initialIndex;
+
+  const EnlargedPropertyView({
+    super.key,
+    required this.row,
+    required this.initialIndex,
+  });
+
+  @override
+  State<EnlargedPropertyView> createState() =>
+      _EnlargedPropertyViewState();
+}
+
+class _EnlargedPropertyViewState
+    extends State<EnlargedPropertyView> {
+  late final PageController _pageController;
+  late final Future<Map<String, Object?>?> _ownerFuture;
+  late int currentIndex;
+
+  List<String> _getPhotos() {
+    final saved =
+        widget.row['photos_json'] as String? ?? '[]';
+
+    try {
+      final decoded = jsonDecode(saved);
+
+      if (decoded is List) {
+        final photos = decoded
+            .whereType<String>()
+            .where(
+              (path) =>
+                  path.isNotEmpty && File(path).existsSync(),
+            )
+            .take(6)
+            .toList();
+
+        if (photos.isNotEmpty) return photos;
+      }
+    } catch (_) {}
+
+    final first = widget.row['photo'] as String?;
+
+    if (first != null &&
+        first.isNotEmpty &&
+        File(first).existsSync()) {
+      return [first];
+    }
+
+    return [];
+  }
+
+  @override
+  void initState() {
+    super.initState();
+
+    final photos = _getPhotos();
+
+    currentIndex = photos.isEmpty
+        ? 0
+        : widget.initialIndex.clamp(0, photos.length - 1);
+
+    _pageController = PageController(
+      initialPage: currentIndex,
+    );
+
+    final ownerId = widget.row['owner_id'] as String?;
+
+    _ownerFuture = ownerId == null
+        ? Future.value(null)
+        : LocalStore.instance.accountById(ownerId);
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _contact(String value) async {
+    final uri = Uri.parse(value);
+
+    if (!await launchUrl(
+          uri,
+          mode: LaunchMode.externalApplication,
+        ) &&
+        mounted) {
+      snack(context, 'Could not open the contact app.');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final photos = _getPhotos();
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Property'),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.only(bottom: 24),
+        children: [
+          if (photos.isNotEmpty)
+            SizedBox(
+              height: 360,
+              child: PageView.builder(
+                controller: _pageController,
+                itemCount: photos.length,
+                onPageChanged: (index) {
+                  setState(() => currentIndex = index);
+                },
+                itemBuilder: (context, index) {
+                  return Center(
+                    child: Image.file(
+                      File(photos[index]),
+                      width: double.infinity,
+                      height: 360,
+                      fit: BoxFit.contain,
+                      errorBuilder: (_, __, ___) =>
+                          const Center(
+                        child: Text('Photo unavailable'),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            )
+          else
+            Container(
+              height: 220,
+              color: Colors.black12,
+              alignment: Alignment.center,
+              child: const Text('No photos available'),
+            ),
+          if (photos.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: Text(
+                '${currentIndex + 1}/${photos.length}',
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                ),
+              ),
+            ),
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  widget.row['title'] as String? ?? '',
+                  style: const TextStyle(
+                    fontSize: 23,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  '${widget.row['town']}, '
+                  '${widget.row['county']} • '
+                  '${widget.row['category']}',
+                  style: const TextStyle(fontSize: 15),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'KSh ${widget.row['rent']} '
+                  '${widget.row['period']}',
+                  style: const TextStyle(
+                    color: orange,
+                    fontSize: 21,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const Divider(height: 28),
+                const Text(
+                  'Property description',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  widget.row['description'] as String? ?? '',
+                  style: const TextStyle(fontSize: 16),
+                ),
+                const Divider(height: 28),
+                const Text(
+                  'Owner information',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                FutureBuilder<Map<String, Object?>?>(
+                  future: _ownerFuture,
+                  builder: (context, snapshot) {
+                    final owner = snapshot.data;
+
+                    final ownerName =
+                        owner?['name'] as String? ??
+                        'Not available';
+
+                    final ownerPhone =
+                        owner?['phone'] as String? ??
+                        widget.row['phone'] as String? ??
+                        '';
+
+                    final ownerEmail =
+                        owner?['email'] as String? ?? '';
+
+                    final digits = ownerPhone.replaceAll(
+                      RegExp(r'[^0-9]'),
+                      '',
+                    );
+
+                    return Column(
+                      crossAxisAlignment:
+                          CrossAxisAlignment.start,
+                      children: [
+                        Text('Owner: $ownerName'),
+                        Text(
+                          'Phone / WhatsApp: '
+                          '${ownerPhone.isEmpty ? 'Not available' : ownerPhone}',
+                        ),
+                        if (ownerEmail.isNotEmpty)
+                          Text('Email: $ownerEmail'),
+                        const SizedBox(height: 12),
+                        if (ownerPhone.isNotEmpty)
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              OutlinedButton.icon(
+                                onPressed: () => _contact(
+                                  'tel:$ownerPhone',
+                                ),
+                                icon: const Icon(Icons.call),
+                                label: const Text('Call Owner'),
+                              ),
+                              FilledButton.icon(
+                                style: FilledButton.styleFrom(
+                                  backgroundColor:
+                                      const Color(0xFF218C54),
+                                ),
+                                onPressed: digits.isEmpty
+                                    ? null
+                                    : () => _contact(
+                                        'https://wa.me/$digits',
+                                      ),
+                                icon: const Icon(Icons.chat),
+                                label: const Text('WhatsApp'),
+                              ),
+                            ],
+                          ),
+                      ],
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class PropertyPhotoGallery extends StatefulWidget {
   final List<String> photos;
   final ValueChanged<int>? onPhotoTap;
