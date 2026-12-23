@@ -3362,7 +3362,7 @@ class _EnlargedPropertyViewState
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'KSh ${widget.row['rent']} '
+                  'KSh ${formatRentAmount(widget.row['rent'])} '
                   '${widget.row['period']}',
                   style: const TextStyle(
                     color: orange,
