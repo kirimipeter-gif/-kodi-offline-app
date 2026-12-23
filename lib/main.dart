@@ -2336,7 +2336,7 @@ rent.text = formatRentAmount(listing['rent']);
       return;
     }
     
-    final amount = double.tryParse(rent.text.replaceAll(',', ''));
+final amount = int.tryParse(rent.text.replaceAll(',', ''));
 
     if (title.text.trim().isEmpty ||
         town.text.trim().isEmpty ||
