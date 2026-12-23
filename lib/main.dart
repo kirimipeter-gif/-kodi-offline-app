@@ -2210,6 +2210,18 @@ onPressed: () => confirmLogout(context, widget.onLogout),
       title: Text(label),
       trailing: const Icon(Icons.chevron_right),
       onTap: () {
+        if (label == 'My Favourites') {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => FavouritesPage(
+                customerId: widget.user['id'] as String,
+              ),
+            ),
+          );
+          return;
+        }
+
         snack(context, '$label will be available in the online release.');
       },
     );
