@@ -2620,7 +2620,13 @@ onChanged: (value) {
                 padding: const EdgeInsets.all(15),
               ),
               onPressed: saving ? null : save,
-              child: Text(saving ? 'Saving...' : 'Submit for approval'),
+              child: Text(
+                saving
+                    ? 'Saving...'
+                    : widget.listing == null
+                        ? 'Submit for approval'
+                        : 'Submit for Review',
+              ),
             ),
           ],
         ),
