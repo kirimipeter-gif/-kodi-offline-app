@@ -2250,7 +2250,33 @@ class _AddListingState extends State<AddListing> {
       if (counties.contains(listing['county'])) {
         county = listing['county'] as String;
       }
+
       period = (listing['period'] ?? period).toString();
+      transactionType =
+          (listing['transaction_type'] ?? 'Rental').toString();
+
+      try {
+        final decoded =
+            jsonDecode(listing['photos_json'] as String? ?? '[]');
+
+        if (decoded is List) {
+          photos.addAll(
+            decoded
+                .whereType<String>()
+                .where((path) => path.isNotEmpty && File(path).existsSync())
+                .take(LocalStore.maxPhotos),
+          );
+        }
+      } catch (_) {}
+
+      if (photos.isEmpty) {
+        final first = listing['photo'] as String?;
+        if (first != null &&
+            first.isNotEmpty &&
+            File(first).existsSync()) {
+          photos.add(first);
+        }
+      }
     }
   }
   
