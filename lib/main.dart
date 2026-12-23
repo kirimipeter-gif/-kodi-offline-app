@@ -2408,7 +2408,7 @@ class MyLikesPage extends StatelessWidget {
 
           if (rows.isEmpty) {
             return const Center(
-              child: Text('You have not saved any favourites yet.'),
+              child: Text('You have not Liked any properties yet.'),
             );
           }
 
