@@ -2306,6 +2306,59 @@ subtitle: Text(
   }
 }
 
+class FavouritesPage extends StatelessWidget {
+  final String customerId;
+
+  const FavouritesPage({
+    super.key,
+    required this.customerId,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('My Favourites'),
+      ),
+      body: FutureBuilder<List<Map<String, Object?>>>(
+        future: LocalStore.instance.favouriteListings(customerId),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState != ConnectionState.done) {
+            return const Center(
+              child: CircularProgressIndicator(),
+            );
+          }
+
+          if (snapshot.hasError) {
+            return const Center(
+              child: Text('Could not load your favourites.'),
+            );
+          }
+
+          final rows = snapshot.data ?? [];
+
+          if (rows.isEmpty) {
+            return const Center(
+              child: Text('You have not saved any favourites yet.'),
+            );
+          }
+
+          return ListView.builder(
+            padding: const EdgeInsets.all(12),
+            itemCount: rows.length,
+            itemBuilder: (context, index) {
+              return ListingCard(
+                row: rows[index],
+                isOwner: false,
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+}
+
 class AddListing extends StatefulWidget {
   final Map<String, Object?> user;
   final Map<String, Object?>? listing;
