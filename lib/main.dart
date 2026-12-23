@@ -329,6 +329,7 @@ class LocalStore {
   }
 
   Future<void> _createAdminTables(DatabaseExecutor d) async {
+    await d.execute('''
       CREATE TABLE IF NOT EXISTS admin_credentials(
         id INTEGER PRIMARY KEY CHECK(id=1),
         username TEXT NOT NULL UNIQUE,
