@@ -143,6 +143,19 @@ class RentAmountFormatter extends TextInputFormatter {
   }
 }
 
+String formatRentAmount(Object? value) {
+  final amount = num.tryParse(
+    (value ?? '').toString().replaceAll(',', ''),
+  );
+
+  if (amount == null) return '';
+
+  return amount.round().toString().replaceAllMapped(
+    RegExp(r'\B(?=(\d{3})+(?!\d))'),
+    (match) => ',',
+  );
+}
+
 
 class LocalStore {
   LocalStore._();
