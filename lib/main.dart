@@ -107,6 +107,10 @@ class RentAmountFormatter extends TextInputFormatter {
     TextEditingValue oldValue,
     TextEditingValue newValue,
   ) {
+    if (newValue.text.contains('.')) {
+      return oldValue;
+    }
+
     final digits = newValue.text.replaceAll(RegExp(r'[^0-9]'), '');
 
     if (digits.length > 12) {
