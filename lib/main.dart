@@ -2059,13 +2059,13 @@ class _MainScreenState extends State<MainScreen> {
                 return ListView.builder(
                   padding: const EdgeInsets.all(12),
                   itemCount: rows.length,
-itemBuilder: (c, i) => ListingCard(
-  row: rows[i],
-  isOwner: false,
-  customerId: widget.user['role'] == 'Customer'
-      ? widget.user['id'] as String
-      : null,
-),
+                  itemBuilder: (c, i) => ListingCard(
+                    row: rows[i],
+                    isOwner: false,
+                    customerId: widget.user['role'] == 'Customer'
+                        ? widget.user['id'] as String
+                        : null,
+                  ),
                 );
               },
             ),
