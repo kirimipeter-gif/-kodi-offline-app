@@ -178,7 +178,7 @@ class LocalStore {
 
     db = await openDatabase(
       p.join(base.path, 'kodi_local.db'),
-      version: 6,
+      version: 7,
       onCreate: (d, v) async {
         await d.execute('''
           CREATE TABLE accounts(
@@ -217,14 +217,14 @@ class LocalStore {
           )
         ''');
 
-         await d.execute('''
-          CREATE TABLE favourites(
-            customer_id TEXT NOT NULL,
-            listing_id TEXT NOT NULL,
-            created_at TEXT NOT NULL,
-            PRIMARY KEY(customer_id, listing_id)
-          )
-        ''');       
+          await d.execute('''
+            CREATE TABLE likes(
+              customer_id TEXT NOT NULL,
+              listing_id TEXT NOT NULL,
+              created_at TEXT NOT NULL,
+              PRIMARY KEY(customer_id, listing_id)
+            )
+          ''');      
         await _createAdminTables(d);
       },
       onUpgrade: (d, oldVersion, newVersion) async {
@@ -313,12 +313,22 @@ class LocalStore {
             )
           ''');
         }
+
+        if (oldVersion < 7) {
+          await d.execute('''
+            CREATE TABLE likes(
+              customer_id TEXT NOT NULL,
+              listing_id TEXT NOT NULL,
+              created_at TEXT NOT NULL,
+              PRIMARY KEY(customer_id, listing_id)
+            )
+          ''');
+        }
       },
     );
   }
 
   Future<void> _createAdminTables(DatabaseExecutor d) async {
-    await d.execute('''
       CREATE TABLE IF NOT EXISTS admin_credentials(
         id INTEGER PRIMARY KEY CHECK(id=1),
         username TEXT NOT NULL UNIQUE,
