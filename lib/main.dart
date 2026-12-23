@@ -2247,7 +2247,7 @@ class _MainScreenState extends State<MainScreen> {
             _profileOption(Icons.edit_outlined, 'Edit Profile'),
             _profileOption(Icons.delete_outline, 'Delete Account'),
           ] else ...[
-            _profileOption(Icons.favorite_outline, 'My Favourites'),
+            _profileOption(Icons.favorite, 'My Likes'),
             _profileOption(Icons.bookmark_outline, 'Saved Searches'),
             _profileOption(Icons.history, 'Recently Viewed'),
             _profileOption(Icons.compare_arrows, 'Compare Properties'),
