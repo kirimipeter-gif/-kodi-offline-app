@@ -2793,12 +2793,14 @@ class ListingCard extends StatefulWidget {
   final Map<String, Object?> row;
   final bool isOwner;
   final VoidCallback? onChanged;
+  final String? customerId;
 
   const ListingCard({
     super.key,
     required this.row,
     required this.isOwner,
     this.onChanged,
+    this.customerId,
   });
 
   @override
