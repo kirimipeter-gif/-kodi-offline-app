@@ -2390,7 +2390,7 @@ class MyLikesPage extends StatelessWidget {
         title: const Text('My Likes'),
       ),
       body: FutureBuilder<List<Map<String, Object?>>>(
-        future: LocalStore.instance.favouriteListings(customerId),
+        future: LocalStore.instance.likedListings(customerId),
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
             return const Center(
