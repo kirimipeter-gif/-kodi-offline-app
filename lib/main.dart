@@ -2642,6 +2642,48 @@ class _ListingCardState extends State<ListingCard> {
   Widget build(BuildContext context) {
     final photos = _getPhotos();
 
+    if (!widget.isOwner) {
+      return Card(
+        clipBehavior: Clip.antiAlias,
+        margin: const EdgeInsets.only(bottom: 12),
+        child: InkWell(
+          onTap: _openDetails,
+          child: Row(
+            children: [
+              SizedBox(
+                width: 110,
+                height: 90,
+                child: photos.isNotEmpty
+                    ? Image.file(
+                        File(photos.first),
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => Container(
+                          color: Colors.black12,
+                          child: const Icon(Icons.image_not_supported),
+                        ),
+                      )
+                    : Container(
+                        color: Colors.black12,
+                        child: const Icon(Icons.image_not_supported),
+                      ),
+              ),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Text(
+                    '${widget.row['town']}, ${widget.row['county']}',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }  
+    
     return Card(
       clipBehavior: Clip.antiAlias,
       margin: const EdgeInsets.only(bottom: 12),
