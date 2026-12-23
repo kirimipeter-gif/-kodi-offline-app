@@ -495,6 +495,62 @@ Future<Map<String, Object?>?> login(
       [customerId],
     );
   }  
+    Future<bool> addLike(
+    String customerId,
+    String listingId,
+  ) async {
+    final inserted = await db.insert(
+      'likes',
+      {
+        'customer_id': customerId,
+        'listing_id': listingId,
+        'created_at': DateTime.now().toIso8601String(),
+      },
+      conflictAlgorithm: ConflictAlgorithm.ignore,
+    );
+
+    return inserted != 0;
+  }
+
+  Future<int> likeCount(String listingId) async {
+    final result = await db.rawQuery(
+      'SELECT COUNT(*) AS total FROM likes WHERE listing_id=?',
+      [listingId],
+    );
+
+    return Sqflite.firstIntValue(result) ?? 0;
+  }
+
+  Future<bool> hasLiked(
+    String customerId,
+    String listingId,
+  ) async {
+    final rows = await db.query(
+      'likes',
+      where: 'customer_id=? AND listing_id=?',
+      whereArgs: [customerId, listingId],
+      limit: 1,
+    );
+
+    return rows.isNotEmpty;
+  }
+
+  Future<List<Map<String, Object?>>> likedListings(
+    String customerId,
+  ) async {
+    return db.rawQuery(
+      '''
+      SELECT listings.*
+      FROM listings
+      INNER JOIN likes
+        ON listings.id = likes.listing_id
+      WHERE likes.customer_id=?
+      ORDER BY likes.created_at DESC
+      ''',
+      [customerId],
+    );
+  }
+  
   Future<bool> adminExists() async {
     return (await db.query('admin_credentials', limit: 1)).isNotEmpty;
   }
