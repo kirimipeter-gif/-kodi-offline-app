@@ -2848,57 +2848,89 @@ if (photos.isNotEmpty)
                         ),
                       ),
                       PopupMenuButton<String>(
-onSelected: (v) async {
-  if (v == 'Remove') {
-    final confirm = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Remove listing?'),
-        content: const Text(
-          'Are you sure you want to permanently remove this listing? '
-          'This action cannot be undone.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () =>
-                Navigator.pop(dialogContext, false),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () =>
-                Navigator.pop(dialogContext, true),
-            child: const Text('Remove'),
-          ),
-        ],
-      ),
-    );
+                        onSelected: (v) async {
+                          if (v == 'Edit') {
+                            final owner = await _ownerFuture;
 
-    if (confirm != true) return;
+                            if (!mounted) return;
 
-    await LocalStore.instance.deleteListing(
-      widget.row['id'] as String,
-    );
-  } else {
-    await LocalStore.instance.updateStatus(
-      widget.row['id'] as String,
-      v,
-    );
-  }
+                            if (owner == null) {
+                              snack(context, 'Owner account not found.');
+                              return;
+                            }
 
-  widget.onChanged?.call();
-},
-                        itemBuilder: (_) => const [
-                          PopupMenuItem(
-                            value: 'Pending approval',
-                            child: Text('Submit for review'),
+                            final result = await Navigator.push<bool>(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => AddListing(
+                                  user: owner,
+                                  listing: widget.row,
+                                ),
+                              ),
+                            );
+
+                            if (result == true) {
+                              widget.onChanged?.call();
+                            }
+                            return;
+                          }
+
+                          if (v == 'Remove') {
+                            final confirm = await showDialog<bool>(
+                              context: context,
+                              builder: (dialogContext) => AlertDialog(
+                                title: const Text('Remove listing?'),
+                                content: const Text(
+                                  'Are you sure you want to permanently remove this listing? '
+                                  'This action cannot be undone.',
+                                ),
+                                actions: [
+                                  TextButton(
+                                    onPressed: () =>
+                                        Navigator.pop(dialogContext, false),
+                                    child: const Text('Cancel'),
+                                  ),
+                                  TextButton(
+                                    onPressed: () =>
+                                        Navigator.pop(dialogContext, true),
+                                    child: const Text('Remove'),
+                                  ),
+                                ],
+                              ),
+                            );
+
+                            if (confirm != true) return;
+
+                            await LocalStore.instance.deleteListing(
+                              widget.row['id'] as String,
+                            );
+                          } else {
+                            await LocalStore.instance.updateStatus(
+                              widget.row['id'] as String,
+                              v,
+                            );
+                          }
+
+                          widget.onChanged?.call();
+                        },
+                        itemBuilder: (_) => [
+                          const PopupMenuItem(
+                            value: 'Edit',
+                            child: Text('Edit Listing'),
                           ),
-                          PopupMenuItem(
-                            value: 'Paused',
-                            child: Text('Pause listing'),
-                          ),
-                          PopupMenuItem(
+                          if (widget.row['status'] == 'Approved')
+                            const PopupMenuItem(
+                              value: 'Paused',
+                              child: Text('Pause Listing'),
+                            ),
+                          if (widget.row['status'] == 'Paused')
+                            const PopupMenuItem(
+                              value: 'Approved',
+                              child: Text('Resume Listing'),
+                            ),
+                          const PopupMenuItem(
                             value: 'Remove',
-                            child: Text('Remove listing'),
+                            child: Text('Remove Listing'),
                           ),
                         ],
                       ),
