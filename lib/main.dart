@@ -2398,7 +2398,11 @@ class _AddListingState extends State<AddListing> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Add property')),
+        appBar: AppBar(
+          title: Text(
+            widget.listing == null ? 'Add property' : 'Edit Listing',
+          ),
+        ),
         body: ListView(
           padding: EdgeInsets.fromLTRB(
             16,
