@@ -430,6 +430,61 @@ Future<Map<String, Object?>?> login(
     return rows.isEmpty ? null : rows.first;
   }  
   
+  Future<void> addFavourite(
+    String customerId,
+    String listingId,
+  ) async {
+    await db.insert(
+      'favourites',
+      {
+        'customer_id': customerId,
+        'listing_id': listingId,
+        'created_at': DateTime.now().toIso8601String(),
+      },
+      conflictAlgorithm: ConflictAlgorithm.ignore,
+    );
+  }
+
+  Future<void> removeFavourite(
+    String customerId,
+    String listingId,
+  ) async {
+    await db.delete(
+      'favourites',
+      where: 'customer_id=? AND listing_id=?',
+      whereArgs: [customerId, listingId],
+    );
+  }
+
+  Future<bool> isFavourite(
+    String customerId,
+    String listingId,
+  ) async {
+    final rows = await db.query(
+      'favourites',
+      where: 'customer_id=? AND listing_id=?',
+      whereArgs: [customerId, listingId],
+      limit: 1,
+    );
+
+    return rows.isNotEmpty;
+  }
+
+  Future<List<Map<String, Object?>>> favouriteListings(
+    String customerId,
+  ) async {
+    return db.rawQuery(
+      '''
+      SELECT listings.*
+      FROM listings
+      INNER JOIN favourites
+        ON listings.id = favourites.listing_id
+      WHERE favourites.customer_id=?
+      ORDER BY favourites.created_at DESC
+      ''',
+      [customerId],
+    );
+  }  
   Future<bool> adminExists() async {
     return (await db.query('admin_credentials', limit: 1)).isNotEmpty;
   }
