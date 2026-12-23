@@ -2254,7 +2254,7 @@ class _AddListingState extends State<AddListing> {
     if (listing != null) {
       title.text = (listing['title'] ?? '').toString();
       town.text = (listing['town'] ?? '').toString();
-      rent.text = (listing['rent'] ?? '').toString();
+rent.text = formatRentAmount(listing['rent']);
       desc.text = (listing['description'] ?? '').toString();
 
       if (categories.contains(listing['category'])) {
