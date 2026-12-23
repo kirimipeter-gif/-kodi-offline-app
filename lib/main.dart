@@ -3125,10 +3125,12 @@ class PropertyDetailsPage extends StatelessWidget {
 
 class PropertyPhotoGallery extends StatefulWidget {
   final List<String> photos;
+  final ValueChanged<int>? onPhotoTap;
 
   const PropertyPhotoGallery({
     super.key,
     required this.photos,
+    this.onPhotoTap,
   });
 
   @override
@@ -3151,12 +3153,15 @@ class _PropertyPhotoGalleryState extends State<PropertyPhotoGallery> {
               setState(() => currentIndex = index);
             },
             itemBuilder: (context, index) {
-              return Image.file(
-                File(widget.photos[index]),
-                width: double.infinity,
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => const Center(
-                  child: Text('Photo unavailable'),
+              return GestureDetector(
+                onTap: () => widget.onPhotoTap?.call(index),
+                child: Image.file(
+                  File(widget.photos[index]),
+                  width: double.infinity,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => const Center(
+                    child: Text('Photo unavailable'),
+                  ),
                 ),
               );
             },
