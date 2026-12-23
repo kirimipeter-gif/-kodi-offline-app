@@ -2700,13 +2700,15 @@ class _ListingCardState extends State<ListingCard> {
   Widget build(BuildContext context) {
     final photos = _getPhotos();
 
+
     if (!widget.isOwner) {
-      return Card(
-        clipBehavior: Clip.antiAlias,
-        margin: const EdgeInsets.only(bottom: 12),
-        child: InkWell(
-          onTap: _openDetails,
-          child: Row(
+      return InkWell(
+        onTap: _openDetails,
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
             children: [
               SizedBox(
                 width: 110,
@@ -2725,14 +2727,16 @@ class _ListingCardState extends State<ListingCard> {
                         child: const Icon(Icons.image_not_supported),
                       ),
               ),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Text(
-                    '${widget.row['town']}, ${widget.row['county']}',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                    ),
+              const SizedBox(height: 2),
+              SizedBox(
+                width: 110,
+                child: Text(
+                  widget.row['town'] as String? ?? '',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 10,
+                    color: Colors.black54,
                   ),
                 ),
               ),
@@ -2740,7 +2744,8 @@ class _ListingCardState extends State<ListingCard> {
           ),
         ),
       );
-    }  
+    }
+
     
     return Card(
       clipBehavior: Clip.antiAlias,
