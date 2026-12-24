@@ -205,6 +205,7 @@ class LocalStore {
             phone TEXT NOT NULL,
             email TEXT UNIQUE,
             role TEXT NOT NULL,
+            profile_picture TEXT,
             salt TEXT NOT NULL,
             pass_hash TEXT NOT NULL,
             created_at TEXT NOT NULL
