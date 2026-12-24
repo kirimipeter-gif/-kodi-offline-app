@@ -1941,9 +1941,9 @@ class _MainScreenState extends State<MainScreen>
       RestorableTextEditingController();
   final RestorableString _category = RestorableString('');
   final RestorableString _county = RestorableString('');
+  final RestorableBool _hasSearched = RestorableBool(false);
   @override
   String? get restorationId => 'main_screen';
-
   @override
   void restoreState(
     RestorationBucket? oldBucket,
