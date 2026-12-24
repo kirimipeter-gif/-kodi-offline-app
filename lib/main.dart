@@ -3242,19 +3242,32 @@ class _ListingCardState extends State<ListingCard> {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    photos.isNotEmpty
-                        ? Image.file(
-                            File(photos.first),
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => Container(
+                    GestureDetector(
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => EnlargedPropertyView(
+                              row: widget.row,
+                              initialIndex: 0,
+                            ),
+                          ),
+                        );
+                      },
+                      child: photos.isNotEmpty
+                          ? Image.file(
+                              File(photos.first),
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) => Container(
+                                color: Colors.black12,
+                                child: const Icon(Icons.image_not_supported),
+                              ),
+                            )
+                          : Container(
                               color: Colors.black12,
                               child: const Icon(Icons.image_not_supported),
                             ),
-                          )
-                        : Container(
-                            color: Colors.black12,
-                            child: const Icon(Icons.image_not_supported),
-                          ),
+                    ),
                     Positioned(
                       top: 2,
                       right: 2,
