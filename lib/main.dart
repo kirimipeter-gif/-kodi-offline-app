@@ -2108,12 +2108,20 @@ class _MainScreenState extends State<MainScreen>
                 TextField(
                   controller: _searchController.value,
                   onChanged: (v) => setState(() => search = v),
-                  onSubmitted: (_) =>
-                      setState(() => hasSearched = true),
+                  onSubmitted: (_) {
+                    setState(() {
+                      hasSearched = true;
+                      _hasSearched.value = true;
+                    });
+                  },
                   decoration: InputDecoration(
                     prefixIcon: IconButton(
-                      onPressed: () =>
-                          setState(() => hasSearched = true),
+                      onPressed: () {
+                        setState(() {
+                          hasSearched = true;
+                          _hasSearched.value = true;
+                        });
+                      },
                       icon: const Icon(Icons.search),
                     ),
                     hintText: 'Optional',
