@@ -349,6 +349,11 @@ class LocalStore {
             'ALTER TABLE accounts ADD COLUMN profile_picture TEXT',
           );
         }
+        if (oldVersion < 8) {
+          await d.execute(
+            'ALTER TABLE admin_credentials ADD COLUMN profile_picture TEXT',
+          );
+        }
       },
     );
   }
