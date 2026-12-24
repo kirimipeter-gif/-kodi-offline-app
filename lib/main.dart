@@ -1939,6 +1939,7 @@ class _MainScreenState extends State<MainScreen>
   final RestorableInt _tab = RestorableInt(0);
   final RestorableTextEditingController _searchController =
       RestorableTextEditingController();
+  final RestorableString _category = RestorableString('');
   @override
   String? get restorationId => 'main_screen';
 
@@ -1950,12 +1951,15 @@ class _MainScreenState extends State<MainScreen>
     registerForRestoration(_tab, 'selected_tab');
     registerForRestoration(_searchController, 'search_text');
     search = _searchController.value.text;
+    registerForRestoration(_category, 'selected_category');
+    category = _category.value;
   }
   
   @override
   void dispose() {
     _tab.dispose();
     _searchController.dispose();
+    _category.dispose();
     super.dispose();
   }
   
