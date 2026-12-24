@@ -2116,7 +2116,7 @@ class _MainScreenState extends State<MainScreen>
                 Column(
                   children: [
                     DropdownButtonFormField<String>(
-                      value: category.isEmpty ? null : category,
+                      value: _category.value.isEmpty ? null : _category.value,
                       decoration: const InputDecoration(
                         labelText: 'Category',
                         border: OutlineInputBorder(),
@@ -2133,7 +2133,10 @@ class _MainScreenState extends State<MainScreen>
                           )
                           .toList(),
                       onChanged: (v) {
-                        setState(() => category = v ?? '');
+                        setState(() {
+                          category = v ?? '';
+                          _category.value = category;
+                        });
                       },
                     ),
                     const SizedBox(height: 12),
