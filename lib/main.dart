@@ -792,6 +792,7 @@ class _KodiAppState extends State<KodiApp> {
   Widget build(BuildContext context) => MaterialApp(
         debugShowCheckedModeBanner: false,
         title: 'KODI.',
+        restorationScopeId: 'kodi_app',
         theme: ThemeData(
           colorScheme: ColorScheme.fromSeed(seedColor: orange),
           scaffoldBackgroundColor: const Color(0xFFF7F7F7),
