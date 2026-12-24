@@ -2543,12 +2543,19 @@ class AddListing extends StatefulWidget {
   State<AddListing> createState() => _AddListingState();
 }
 
-class _AddListingState extends State<AddListing> {
-  final title = TextEditingController();
-  final town = TextEditingController();
-  final rent = TextEditingController();
-  final salePrice = TextEditingController();
-  final desc = TextEditingController();
+class _AddListingState extends State<AddListing>
+    with RestorationMixin {
+  TextEditingController get title => _restorableTitle.value;
+  TextEditingController get town => _restorableTown.value;
+  TextEditingController get rent => _restorableRent.value;
+  TextEditingController get salePrice => _restorableSalePrice.value;
+  TextEditingController get desc => _restorableDesc.value;
+
+  final _restorableTitle = RestorableTextEditingController();
+  final _restorableTown = RestorableTextEditingController();
+  final _restorableRent = RestorableTextEditingController();
+  final _restorableSalePrice = RestorableTextEditingController();
+  final _restorableDesc = RestorableTextEditingController();
 
   String cat = categories.first;
   String county = 'Mombasa';
@@ -2558,7 +2565,22 @@ class _AddListingState extends State<AddListing> {
   final List<String> photos = [];
 
   bool saving = false;
-  
+
+  @override
+  String? get restorationId => 'add_listing_form';
+
+  @override
+  void restoreState(
+    RestorationBucket? oldBucket,
+    bool initialRestore,
+  ) {
+    registerForRestoration(_restorableTitle, 'listing_title');
+    registerForRestoration(_restorableTown, 'listing_town');
+    registerForRestoration(_restorableRent, 'listing_rent');
+    registerForRestoration(_restorableSalePrice, 'listing_sale_price');
+    registerForRestoration(_restorableDesc, 'listing_description');
+  }
+
   @override
   void initState() {
     super.initState();
@@ -2567,7 +2589,7 @@ class _AddListingState extends State<AddListing> {
     if (listing != null) {
       title.text = (listing['title'] ?? '').toString();
       town.text = (listing['town'] ?? '').toString();
-rent.text = formatRentAmount(listing['rent']);
+      rent.text = formatRentAmount(listing['rent']);
       desc.text = (listing['description'] ?? '').toString();
 
       if (categories.contains(listing['category'])) {
@@ -2605,6 +2627,16 @@ rent.text = formatRentAmount(listing['rent']);
       }
     }
   }
+  
+  @override
+  void dispose() {
+    _restorableTitle.dispose();
+    _restorableTown.dispose();
+    _restorableRent.dispose();
+    _restorableSalePrice.dispose();
+    _restorableDesc.dispose();
+    super.dispose();
+  }  
   
   int get wordCount {
     return desc.text.trim().isEmpty
