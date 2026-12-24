@@ -13,6 +13,24 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:uuid/uuid.dart';
 
 const orange = Color(0xFFF47B20);
+String _whatsAppNumber(String phone) {
+  final digits = phone.replaceAll(RegExp(r'[^0-9]'), '');
+
+  if (digits.startsWith('0') && digits.length == 10) {
+    return '254${digits.substring(1)}';
+  }
+
+  if (digits.startsWith('254') && digits.length == 12) {
+    return digits;
+  }
+
+  if (digits.length == 9 &&
+      (digits.startsWith('7') || digits.startsWith('1'))) {
+    return '254$digits';
+  }
+
+  return digits;
+}
 
 const categories = [
   'Houses, Rooms & Apartments',
