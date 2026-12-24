@@ -3407,7 +3407,7 @@ if (photos.isNotEmpty)
                         ),
                         onPressed: () => _contact(
                           context,
-                          'https://wa.me/${(widget.row['phone'] as String).replaceAll(RegExp(r'[^0-9]'), '')}',
+                          'https://wa.me/${_whatsAppNumber(widget.row['phone'] as String)}',
                         ),
                         icon: const Icon(Icons.chat),
                         label: const Text('WhatsApp'),
