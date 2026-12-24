@@ -4002,21 +4002,31 @@ class _PropertyPhotoGalleryState extends State<PropertyPhotoGallery> {
             horizontal: 16,
             vertical: 10,
           ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Expanded(
-                child: Text(                  
-                  'Swipe left or right to view all photos.',
-                  style: TextStyle(fontSize: 12),
-                ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Expanded(
+                    child: Text(
+                      'Swipe left or right to view all photos.',
+                      style: TextStyle(fontSize: 12),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    '${currentIndex + 1} of ${widget.photos.length}',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(width: 8),
-              Text(
-                '${currentIndex + 1} of ${widget.photos.length}',
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                ),
+              const SizedBox(height: 4),
+              const Text(
+                'Tap any photo to enlarge it.',
+                style: TextStyle(fontSize: 12),
               ),
             ],
           ),
