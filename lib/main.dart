@@ -2127,42 +2127,48 @@ class _MainScreenState extends State<MainScreen> {
             ),
           ),
           Expanded(
-            child: FutureBuilder(
-              future: LocalStore.instance.listings(
-                query: search,
-                category: category,
-                county: county,
-              ),
-              builder: (c, s) {
-                if (!s.hasData) {
-                  return const Center(
-                    child: CircularProgressIndicator(),
-                  );
-                }
-
-                final rows = s.data!;
-
-                if (rows.isEmpty) {
-                  return const Center(
+            child: !hasSearched
+                ? const Center(
                     child: Text(
-                      'No approved properties available on this phone yet.',
+                      'Use the filters and tap search to view properties.',
                     ),
-                  );
-                }
+                  )
+                : FutureBuilder(
+                    future: LocalStore.instance.listings(
+                      query: search,
+                      category: category,
+                      county: county,
+                    ),
+                    builder: (c, s) {
+                      if (!s.hasData) {
+                        return const Center(
+                          child: CircularProgressIndicator(),
+                        );
+                      }
 
-                return ListView.builder(
-                  padding: const EdgeInsets.all(12),
-                  itemCount: rows.length,
-                  itemBuilder: (c, i) => ListingCard(
-                    row: rows[i],
-                    isOwner: false,
-                    customerId: widget.user['role'] == 'Customer'
-                        ? widget.user['id'] as String
-                        : null,
+                      final rows = s.data!;
+
+                      if (rows.isEmpty) {
+                        return const Center(
+                          child: Text(
+                            'No approved properties available on this phone yet.',
+                          ),
+                        );
+                      }
+
+                      return ListView.builder(
+                        padding: const EdgeInsets.all(12),
+                        itemCount: rows.length,
+                        itemBuilder: (c, i) => ListingCard(
+                          row: rows[i],
+                          isOwner: false,
+                          customerId: widget.user['role'] == 'Customer'
+                              ? widget.user['id'] as String
+                              : null,
+                        ),
+                      );
+                    },
                   ),
-                );
-              },
-            ),
           ),
         ],
       );
