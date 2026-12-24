@@ -1979,8 +1979,11 @@ class _MainScreenState extends State<MainScreen>
     if (oldWidget.user['id'] != widget.user['id'] ||
         oldWidget.user['role'] != widget.user['role']) {
       _tab.value = 0;
+      _searchController.value.clear();
       search = '';
+      _category.value = '';
       category = '';
+      _county.value = '';
       county = '';
       hasSearched = false;
     }
