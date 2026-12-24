@@ -2063,7 +2063,7 @@ class _MainScreenState extends State<MainScreen> {
                   onChanged: (v) => setState(() => search = v),
                   decoration: const InputDecoration(
                     prefixIcon: Icon(Icons.search),
-                    hintText: 'Property, town or description',
+                    hintText: 'Optional',
                     border: OutlineInputBorder(),
                   ),
                 ),
