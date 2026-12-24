@@ -360,6 +360,7 @@ class LocalStore {
         username TEXT NOT NULL UNIQUE,
         salt TEXT NOT NULL,
         pass_hash TEXT NOT NULL,
+        profile_picture TEXT,
         created_at TEXT NOT NULL
       )
     ''');
