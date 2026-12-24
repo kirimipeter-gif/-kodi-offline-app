@@ -1960,7 +1960,7 @@ class _MainScreenState extends State<MainScreen>
 
     if (oldWidget.user['id'] != widget.user['id'] ||
         oldWidget.user['role'] != widget.user['role']) {
-      tab = 0;
+      _tab.value = 0;
       search = '';
       category = '';
       county = '';
@@ -2014,17 +2014,17 @@ class _MainScreenState extends State<MainScreen>
         ],
       ),
       body: IndexedStack(
-        index: tab,
+        index: _tab.value,
         children: pages,
       ),
       bottomNavigationBar: NavigationBar(
-        selectedIndex: tab,
+        selectedIndex: _tab.value,
         onDestinationSelected: (v) {
           if (guest && v == 1) {
             widget.onLogout();
             return;
           }
-          setState(() => tab = v);
+          setState(() => _tab.value = v);
         },
         destinations: owner
             ? const [
