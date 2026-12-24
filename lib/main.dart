@@ -2521,7 +2521,22 @@ class AddListing extends StatefulWidget {
     required this.user,
     this.listing,
   });
+  static Route<Object?> restorationRouteBuilder(
+    BuildContext context,
+    Object? arguments,
+  ) {
+    final data = arguments as Map;
 
+    return MaterialPageRoute<Object?>(
+      builder: (_) => AddListing(
+        user: Map<String, Object?>.from(data['user'] as Map),
+        listing: data['listing'] == null
+            ? null
+            : Map<String, Object?>.from(data['listing'] as Map),
+      ),
+    );
+  }
+  
   @override
   State<AddListing> createState() => _AddListingState();
 }
