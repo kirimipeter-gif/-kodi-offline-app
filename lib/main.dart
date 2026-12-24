@@ -2063,12 +2063,19 @@ class _MainScreenState extends State<MainScreen> {
                 const SizedBox(height: 12),
                 TextField(
                   onChanged: (v) => setState(() => search = v),
-                  decoration: const InputDecoration(
-                    prefixIcon: Icon(Icons.search),
+                  onSubmitted: (_) =>
+                      setState(() => hasSearched = true),
+                  decoration: InputDecoration(
+                    prefixIcon: IconButton(
+                      onPressed: () =>
+                          setState(() => hasSearched = true),
+                      icon: const Icon(Icons.search),
+                    ),
                     hintText: 'Optional',
-                    border: OutlineInputBorder(),
+                    border: const OutlineInputBorder(),
                   ),
                 ),
+                
                 const SizedBox(height: 8),
                 
                 Column(
