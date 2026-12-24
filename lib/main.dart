@@ -2271,13 +2271,8 @@ class _MainScreenState extends State<MainScreen> {
             _profileOption(Icons.delete_outline, 'Delete Account'),
           ],
 
-          OutlinedButton.icon(
-            onPressed: _switch,
-            icon: const Icon(Icons.switch_account),
-            label: const Text('Switch account'),
-          ),
           TextButton.icon(
-onPressed: () => confirmLogout(context, widget.onLogout),
+            onPressed: () => confirmLogout(context, widget.onLogout),
             icon: const Icon(Icons.logout),
             label: const Text('Log out'),
           ),
