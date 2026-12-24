@@ -3898,10 +3898,8 @@ class _EnlargedPropertyViewState
                     final ownerEmail =
                         owner?['email'] as String? ?? '';
 
-                    final digits = ownerPhone.replaceAll(
-                      RegExp(r'[^0-9]'),
-                      '',
-                    );
+                    final digits =
+                        _whatsAppNumber(ownerPhone);
 
                     return Column(
                       crossAxisAlignment:
