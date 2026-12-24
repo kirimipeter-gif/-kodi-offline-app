@@ -1950,6 +1950,7 @@ class _MainScreenState extends State<MainScreen> {
       search = '';
       category = '';
       county = '';
+      hasSearched = false;
     }
   }
   
