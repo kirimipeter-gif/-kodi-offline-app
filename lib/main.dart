@@ -1997,7 +1997,10 @@ class _MainScreenState extends State<MainScreen> {
           ),
         ],
       ),
-      body: pages[tab],
+      body: IndexedStack(
+        index: tab,
+        children: pages,
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: tab,
         onDestinationSelected: (v) {
