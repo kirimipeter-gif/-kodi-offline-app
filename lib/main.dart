@@ -1966,6 +1966,7 @@ class _MainScreenState extends State<MainScreen>
     _searchController.dispose();
     _category.dispose();
     _county.dispose();
+    _hasSearched.dispose();
     super.dispose();
   }
   
