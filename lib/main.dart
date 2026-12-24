@@ -2559,6 +2559,9 @@ class _AddListingState extends State<AddListing>
 
   String cat = categories.first;
   String county = 'Mombasa';
+  final _restorableCategory = RestorableString('');
+  final _restorableCounty = RestorableString('');
+  
   String period = 'Per month';
   String transactionType = 'Rental';
 
@@ -2579,6 +2582,26 @@ class _AddListingState extends State<AddListing>
     registerForRestoration(_restorableRent, 'listing_rent');
     registerForRestoration(_restorableSalePrice, 'listing_sale_price');
     registerForRestoration(_restorableDesc, 'listing_description');
+    registerForRestoration(_restorableCategory, 'listing_category');
+    registerForRestoration(_restorableCounty, 'listing_county');
+    if (_restorableCategory.value.isEmpty) {
+      _restorableCategory.value = cat;
+    } else {
+      cat = _restorableCategory.value;
+    }
+
+    if (_restorableCounty.value.isEmpty) {
+      _restorableCounty.value = county;
+    } else {
+      county = _restorableCounty.value;
+    }
+    if (widget.listing != null &&
+        bucket?.contains('listing_title') != true) {
+      title.text = (widget.listing!['title'] ?? '').toString();
+      town.text = (widget.listing!['town'] ?? '').toString();
+      rent.text = formatRentAmount(widget.listing!['rent']);
+      desc.text = (widget.listing!['description'] ?? '').toString();
+    }
   }
 
   @override
@@ -2587,10 +2610,6 @@ class _AddListingState extends State<AddListing>
 
     final listing = widget.listing;
     if (listing != null) {
-      title.text = (listing['title'] ?? '').toString();
-      town.text = (listing['town'] ?? '').toString();
-      rent.text = formatRentAmount(listing['rent']);
-      desc.text = (listing['description'] ?? '').toString();
 
       if (categories.contains(listing['category'])) {
         cat = listing['category'] as String;
@@ -2635,6 +2654,8 @@ class _AddListingState extends State<AddListing>
     _restorableRent.dispose();
     _restorableSalePrice.dispose();
     _restorableDesc.dispose();
+    _restorableCategory.dispose();
+    _restorableCounty.dispose();
     super.dispose();
   }  
   
@@ -2793,7 +2814,10 @@ DropdownButtonFormField<String>(
                   )
                   .toList(),
               onChanged: widget.listing == null
-                  ? (v) => setState(() => cat = v ?? cat)
+                  ? (v) => setState(() {
+                      cat = v ?? cat;
+                      _restorableCategory.value = cat;
+                    })
                   : null,
             ),
             const SizedBox(height: 12),
@@ -2812,7 +2836,10 @@ DropdownButtonFormField<String>(
                   )
                   .toList(),
               onChanged: widget.listing == null
-                  ? (v) => setState(() => county = v ?? county)
+                  ? (v) => setState(() {
+                      county = v ?? county;
+                      _restorableCounty.value = county;
+                    })
                   : null,
             ),
             const SizedBox(height: 12),
