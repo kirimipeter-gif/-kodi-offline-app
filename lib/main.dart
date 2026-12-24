@@ -2563,7 +2563,9 @@ class _AddListingState extends State<AddListing>
   final _restorableCounty = RestorableString('');
   
   String period = 'Per month';
+  final _restorablePeriod = RestorableString('Per month');
   String transactionType = 'Rental';
+  final _restorableTransactionType = RestorableString('Rental');
 
   final List<String> photos = [];
 
@@ -2584,6 +2586,27 @@ class _AddListingState extends State<AddListing>
     registerForRestoration(_restorableDesc, 'listing_description');
     registerForRestoration(_restorableCategory, 'listing_category');
     registerForRestoration(_restorableCounty, 'listing_county');
+    registerForRestoration(
+      _restorableTransactionType,
+      'listing_transaction_type',
+    );
+
+    if (bucket?.contains('listing_transaction_type') == true) {
+      transactionType = _restorableTransactionType.value;
+    } else {
+      _restorableTransactionType.value = transactionType;
+    }
+
+    registerForRestoration(
+      _restorablePeriod,
+      'listing_rent_period',
+    );
+
+    if (bucket?.contains('listing_rent_period') == true) {
+      period = _restorablePeriod.value;
+    } else {
+      _restorablePeriod.value = period;
+    }
     if (_restorableCategory.value.isEmpty) {
       _restorableCategory.value = cat;
     } else {
@@ -2656,6 +2679,8 @@ class _AddListingState extends State<AddListing>
     _restorableDesc.dispose();
     _restorableCategory.dispose();
     _restorableCounty.dispose();
+    _restorablePeriod.dispose();
+    _restorableTransactionType.dispose();
     super.dispose();
   }  
   
@@ -2924,7 +2949,11 @@ onChanged: (value) {
               activeColor: orange,
               onChanged: widget.listing == null
                   ? (value) {
-                      setState(() => transactionType = value!);
+                      setState(() {
+                        transactionType = value!;
+                        _restorableTransactionType.value =
+                            transactionType;
+                      });
                     }
                   : null,
             ),
@@ -2935,7 +2964,11 @@ onChanged: (value) {
               activeColor: orange,
               onChanged: widget.listing == null
                   ? (value) {
-                      setState(() => transactionType = value!);
+                      setState(() {
+                        transactionType = value!;
+                        _restorableTransactionType.value =
+                            transactionType;
+                      });
                     }
                   : null,
             ),
@@ -2971,7 +3004,10 @@ onChanged: (value) {
                         child: Text(x),
                       )).toList(),
                       onChanged: (v) {
-                        setState(() => period = v ?? period);
+                        setState(() {
+                          period = v ?? period;
+                          _restorablePeriod.value = period;
+                        });
                       },
                     ),
                   ),
