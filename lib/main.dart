@@ -2569,7 +2569,7 @@ class _AddListingState extends State<AddListing>
 
   final List<String> photos = [];
   final _restorablePhotos = RestorableString('[]');
-
+  final _restorableScrollController = RestorableScrollController();
   bool saving = false;
 
   @override
@@ -2611,6 +2611,10 @@ class _AddListingState extends State<AddListing>
     registerForRestoration(
       _restorablePhotos,
       'listing_photo_paths',
+    );
+    registerForRestoration(
+      _restorableScrollController,
+      'listing_scroll_position',
     );
     if (bucket?.contains('listing_photo_paths') == true) {
       try {
@@ -2708,6 +2712,7 @@ class _AddListingState extends State<AddListing>
     _restorablePeriod.dispose();
     _restorableTransactionType.dispose();
     _restorablePhotos.dispose();
+    _restorableScrollController.dispose();
     super.dispose();
   }  
   
@@ -2838,6 +2843,7 @@ final amount = int.tryParse(rent.text.replaceAll(',', ''));
           ),
         ),
         body: ListView(
+          controller: _restorableScrollController.value,
           padding: EdgeInsets.fromLTRB(
             16,
             16,
