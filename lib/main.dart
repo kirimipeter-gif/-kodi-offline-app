@@ -1956,6 +1956,8 @@ class _MainScreenState extends State<MainScreen>
     category = _category.value;
     registerForRestoration(_county, 'selected_county');
     county = _county.value;
+    registerForRestoration(_hasSearched, 'search_results_shown');
+    hasSearched = _hasSearched.value;
   }
   
   @override
