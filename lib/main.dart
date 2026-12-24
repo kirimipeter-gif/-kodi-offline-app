@@ -1989,6 +1989,7 @@ class _MainScreenState extends State<MainScreen>
       _county.value = '';
       county = '';
       hasSearched = false;
+      _hasSearched.value = false;
     }
   }
   
