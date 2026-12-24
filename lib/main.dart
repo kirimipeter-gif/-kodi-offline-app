@@ -1934,8 +1934,21 @@ class MainScreen extends StatefulWidget {
   State<MainScreen> createState() => _MainScreenState();
 }
 
-class _MainScreenState extends State<MainScreen> {
-  int tab = 0;
+class _MainScreenState extends State<MainScreen>
+    with RestorationMixin {
+  final RestorableInt _tab = RestorableInt(0);
+
+  @override
+  String? get restorationId => 'main_screen';
+
+  @override
+  void restoreState(
+    RestorationBucket? oldBucket,
+    bool initialRestore,
+  ) {
+    registerForRestoration(_tab, 'selected_tab');
+  }
+  
   String search = '';
   String category = '';
   String county = '';
