@@ -2568,6 +2568,7 @@ class _AddListingState extends State<AddListing>
   final _restorableTransactionType = RestorableString('Rental');
 
   final List<String> photos = [];
+  final _restorablePhotos = RestorableString('[]');
 
   bool saving = false;
 
@@ -2607,6 +2608,31 @@ class _AddListingState extends State<AddListing>
     } else {
       _restorablePeriod.value = period;
     }
+    registerForRestoration(
+      _restorablePhotos,
+      'listing_photo_paths',
+    );
+    if (bucket?.contains('listing_photo_paths') == true) {
+      try {
+        final restoredPhotos = jsonDecode(_restorablePhotos.value);
+        if (restoredPhotos is List) {
+          photos
+            ..clear()
+            ..addAll(
+              restoredPhotos
+                  .whereType<String>()
+                  .where(
+                    (path) =>
+                        path.isNotEmpty && File(path).existsSync(),
+                  )
+                  .take(LocalStore.maxPhotos),
+            );
+        }
+      } catch (_) {}
+    } else {
+      _restorablePhotos.value = jsonEncode(photos);
+    }   
+    
     if (_restorableCategory.value.isEmpty) {
       _restorableCategory.value = cat;
     } else {
@@ -2681,6 +2707,7 @@ class _AddListingState extends State<AddListing>
     _restorableCounty.dispose();
     _restorablePeriod.dispose();
     _restorableTransactionType.dispose();
+    _restorablePhotos.dispose();
     super.dispose();
   }  
   
@@ -2715,7 +2742,10 @@ class _AddListingState extends State<AddListing>
       photos.add(dest);
     }
 
-    if (mounted) setState(() {});
+    if (!mounted) return;
+
+    _restorablePhotos.value = jsonEncode(photos);
+    setState(() {});
   }
 
   Future<void> save() async {
