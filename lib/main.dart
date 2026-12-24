@@ -3111,10 +3111,8 @@ class _ListingCardState extends State<ListingCard> {
                       owner?['phone'] as String? ??
                       widget.row['phone'] as String? ??
                       '';
-                  final ownerDigits = ownerPhone.replaceAll(
-                    RegExp(r'[^0-9]'),
-                    '',
-                  );
+                  final ownerDigits =
+                      _whatsAppNumber(ownerPhone);
 
                   return SizedBox(
                     width: 110,
