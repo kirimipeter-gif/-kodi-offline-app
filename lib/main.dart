@@ -1938,6 +1938,7 @@ class _MainScreenState extends State<MainScreen> {
   String search = '';
   String category = '';
   String county = '';
+  bool hasSearched = false;
 
   @override
   void didUpdateWidget(covariant MainScreen oldWidget) {
