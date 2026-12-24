@@ -2257,12 +2257,6 @@ class _MainScreenState extends State<MainScreen> {
           const SizedBox(height: 20),
 
           if (isOwner) ...[
-            ListTile(
-              leading: const Icon(Icons.home_work_outlined),
-              title: const Text('My Listings'),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => setState(() => tab = 0),
-            ),
             _profileOption(Icons.edit_outlined, 'Edit Profile'),
             _profileOption(Icons.delete_outline, 'Delete Account'),
           ] else ...[
