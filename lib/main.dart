@@ -2020,7 +2020,7 @@ class _MainScreenState extends State<MainScreen> {
                 ? const [
                     NavigationDestination(
                       icon: Icon(Icons.search),
-                      label: 'Explore',
+                      label: 'Search',
                     ),
                     NavigationDestination(
                       icon: Icon(Icons.arrow_back),
@@ -2030,7 +2030,7 @@ class _MainScreenState extends State<MainScreen> {
                 : const [
                     NavigationDestination(
                       icon: Icon(Icons.search),
-                      label: 'Explore',
+                      label: 'Search',
                     ),
                     NavigationDestination(
                       icon: Icon(Icons.person_outline),
