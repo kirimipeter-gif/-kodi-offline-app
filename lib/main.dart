@@ -2092,6 +2092,7 @@ class _MainScreenState extends State<MainScreen>
                 ),
                 const SizedBox(height: 12),
                 TextField(
+                  controller: _searchController.value,
                   onChanged: (v) => setState(() => search = v),
                   onSubmitted: (_) =>
                       setState(() => hasSearched = true),
