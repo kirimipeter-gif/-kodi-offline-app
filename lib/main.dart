@@ -1965,17 +1965,19 @@ class _MainScreenState extends State<MainScreen> {
             ? [_browsePage()]
             : [_browsePage(), _profilePage()];
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          'KODI.',
-          style: TextStyle(
-            color: orange,
-            fontWeight: FontWeight.w900,
-            fontSize: 25,
+    return PopScope(
+      canPop: false,
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text(
+            'KODI.',
+            style: TextStyle(
+              color: orange,
+              fontWeight: FontWeight.w900,
+              fontSize: 25,
+            ),
           ),
-        ),
-        actions: [
+          actions: [
           if (!guest)
             IconButton(
               tooltip: 'Switch account',
@@ -2043,7 +2045,8 @@ class _MainScreenState extends State<MainScreen> {
                     ),
                   ],
       ),
-    );
+    ),
+  );
   }
 
   Widget _browsePage() => Column(
