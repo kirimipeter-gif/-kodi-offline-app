@@ -3093,6 +3093,10 @@ class _ListingCardState extends State<ListingCard> {
                       owner?['phone'] as String? ??
                       widget.row['phone'] as String? ??
                       '';
+                  final ownerDigits = ownerPhone.replaceAll(
+                    RegExp(r'[^0-9]'),
+                    '',
+                  );
 
                   return SizedBox(
                     width: 110,
@@ -3115,6 +3119,52 @@ class _ListingCardState extends State<ListingCard> {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(fontSize: 9),
+                            ),
+                          if (ownerPhone.isNotEmpty)
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                IconButton(
+                                  tooltip: 'Call Owner',
+                                  onPressed: () => _contact(
+                                    context,
+                                    'tel:$ownerPhone',
+                                  ),
+                                  icon: const Icon(
+                                    Icons.call,
+                                    size: 16,
+                                  ),
+                                  padding: EdgeInsets.zero,
+                                  constraints:
+                                      const BoxConstraints.tightFor(
+                                    width: 32,
+                                    height: 28,
+                                  ),
+                                  visualDensity:
+                                      VisualDensity.compact,
+                                ),
+                                IconButton(
+                                  tooltip: 'WhatsApp Owner',
+                                  onPressed: ownerDigits.isEmpty
+                                      ? null
+                                      : () => _contact(
+                                          context,
+                                          'https://wa.me/$ownerDigits',
+                                        ),
+                                  icon: const Icon(
+                                    Icons.chat,
+                                    size: 16,
+                                  ),
+                                  padding: EdgeInsets.zero,
+                                  constraints:
+                                      const BoxConstraints.tightFor(
+                                    width: 32,
+                                    height: 28,
+                                  ),
+                                  visualDensity:
+                                      VisualDensity.compact,
+                                ),
+                              ],
                             ),
                         ],
                       ),
