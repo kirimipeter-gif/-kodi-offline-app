@@ -2145,7 +2145,7 @@ class _MainScreenState extends State<MainScreen>
                     ),
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String>(
-                      value: county.isEmpty ? null : county,
+                      value: _county.value.isEmpty ? null : _county.value,
                       decoration: const InputDecoration(
                         labelText: 'County',
                         border: OutlineInputBorder(),
@@ -2159,7 +2159,10 @@ class _MainScreenState extends State<MainScreen>
                           )
                           .toList(),
                       onChanged: (v) {
-                        setState(() => county = v ?? '');
+                        setState(() {
+                          county = v ?? '';
+                          _county.value = county;
+                        });
                       },
                     ),
                   ],
