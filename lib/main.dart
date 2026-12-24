@@ -1937,7 +1937,8 @@ class MainScreen extends StatefulWidget {
 class _MainScreenState extends State<MainScreen>
     with RestorationMixin {
   final RestorableInt _tab = RestorableInt(0);
-
+  final RestorableTextEditingController _searchController =
+      RestorableTextEditingController();
   @override
   String? get restorationId => 'main_screen';
 
@@ -1947,10 +1948,14 @@ class _MainScreenState extends State<MainScreen>
     bool initialRestore,
   ) {
     registerForRestoration(_tab, 'selected_tab');
+    registerForRestoration(_searchController, 'search_text');
+    search = _searchController.value.text;
   }
+  
   @override
   void dispose() {
     _tab.dispose();
+    _searchController.dispose();
     super.dispose();
   }
   
