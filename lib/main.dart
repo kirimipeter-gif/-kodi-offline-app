@@ -3457,6 +3457,7 @@ Future<void> confirmLogout(
   }
 }
 
+
 class PropertyDetailsPage extends StatelessWidget {
   final Map<String, Object?> row;
 
@@ -3489,9 +3490,26 @@ class PropertyDetailsPage extends StatelessWidget {
     return [];
   }
 
+  Future<void> _contact(BuildContext context, String value) async {
+    final uri = Uri.parse(value);
+
+    if (!await launchUrl(
+          uri,
+          mode: LaunchMode.externalApplication,
+        ) &&
+        context.mounted) {
+      snack(context, 'Could not open the contact app.');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final photos = _getPhotos();
+    final ownerId = row['owner_id'] as String?;
+
+    final ownerFuture = ownerId == null
+        ? Future<Map<String, Object?>?>.value(null)
+        : LocalStore.instance.accountById(ownerId);
 
     return Scaffold(
       appBar: AppBar(
@@ -3542,15 +3560,15 @@ class PropertyDetailsPage extends StatelessWidget {
                     fontSize: 15,
                   ),
                 ),
-const SizedBox(height: 12),
-Text(
-  'KSh ${formatRentAmount(row['rent'])} ${row['period']}',
-  style: const TextStyle(
-    color: orange,
-    fontSize: 21,
-    fontWeight: FontWeight.bold,
-  ),
-),
+                const SizedBox(height: 12),
+                Text(
+                  'KSh ${formatRentAmount(row['rent'])} ${row['period']}',
+                  style: const TextStyle(
+                    color: orange,
+                    fontSize: 21,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
                 const Divider(height: 28),
                 const Text(
                   'Property description',
@@ -3564,6 +3582,81 @@ Text(
                   row['description'] as String? ?? '',
                   style: const TextStyle(fontSize: 16),
                 ),
+                const Divider(height: 28),
+                const Text(
+                  'Owner information',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                FutureBuilder<Map<String, Object?>?>(
+                  future: ownerFuture,
+                  builder: (context, snapshot) {
+                    final owner = snapshot.data;
+
+                    final ownerName =
+                        owner?['name'] as String? ??
+                        'Not available';
+
+                    final ownerPhone =
+                        owner?['phone'] as String? ??
+                        row['phone'] as String? ??
+                        '';
+
+                    final ownerEmail =
+                        owner?['email'] as String? ?? '';
+
+                    final digits = ownerPhone.replaceAll(
+                      RegExp(r'[^0-9]'),
+                      '',
+                    );
+
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Owner: $ownerName'),
+                        Text(
+                          'Phone / WhatsApp: '
+                          '${ownerPhone.isEmpty ? 'Not available' : ownerPhone}',
+                        ),
+                        if (ownerEmail.isNotEmpty)
+                          Text('Email: $ownerEmail'),
+                        const SizedBox(height: 12),
+                        if (ownerPhone.isNotEmpty)
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              OutlinedButton.icon(
+                                onPressed: () => _contact(
+                                  context,
+                                  'tel:$ownerPhone',
+                                ),
+                                icon: const Icon(Icons.call),
+                                label: const Text('Call Owner'),
+                              ),
+                              FilledButton.icon(
+                                style: FilledButton.styleFrom(
+                                  backgroundColor:
+                                      const Color(0xFF218C54),
+                                ),
+                                onPressed: digits.isEmpty
+                                    ? null
+                                    : () => _contact(
+                                        context,
+                                        'https://wa.me/$digits',
+                                      ),
+                                icon: const Icon(Icons.chat),
+                                label: const Text('WhatsApp Owner'),
+                              ),
+                            ],
+                          ),
+                      ],
+                    );
+                  },
+                ),
               ],
             ),
           ),
@@ -3572,6 +3665,8 @@ Text(
     );
   }
 }
+
+
 
 
 class EnlargedPropertyView extends StatefulWidget {
