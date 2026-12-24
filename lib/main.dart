@@ -2447,11 +2447,13 @@ subtitle: Text(
   }
 
   Future<void> _addListing() async {
-    final changed = await Navigator.push(
+    final changed = await Navigator.restorablePush(
       context,
-      MaterialPageRoute(
-        builder: (_) => AddListing(user: widget.user),
-      ),
+      AddListing.restorationRouteBuilder,
+      arguments: {
+        'user': widget.user,
+        'listing': null,
+      },
     );
 
     if (changed == true) setState(() {});
