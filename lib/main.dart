@@ -1940,6 +1940,7 @@ class _MainScreenState extends State<MainScreen>
   final RestorableTextEditingController _searchController =
       RestorableTextEditingController();
   final RestorableString _category = RestorableString('');
+  final RestorableString _county = RestorableString('');
   @override
   String? get restorationId => 'main_screen';
 
@@ -1953,6 +1954,8 @@ class _MainScreenState extends State<MainScreen>
     search = _searchController.value.text;
     registerForRestoration(_category, 'selected_category');
     category = _category.value;
+    registerForRestoration(_county, 'selected_county');
+    county = _county.value;
   }
   
   @override
@@ -1960,6 +1963,7 @@ class _MainScreenState extends State<MainScreen>
     _tab.dispose();
     _searchController.dispose();
     _category.dispose();
+    _county.dispose();
     super.dispose();
   }
   
