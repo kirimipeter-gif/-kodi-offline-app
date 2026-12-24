@@ -343,6 +343,12 @@ class LocalStore {
             )
           ''');
         }
+
+        if (oldVersion < 8) {
+          await d.execute(
+            'ALTER TABLE accounts ADD COLUMN profile_picture TEXT',
+          );
+        }
       },
     );
   }
