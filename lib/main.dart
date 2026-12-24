@@ -1948,6 +1948,11 @@ class _MainScreenState extends State<MainScreen>
   ) {
     registerForRestoration(_tab, 'selected_tab');
   }
+  @override
+  void dispose() {
+    _tab.dispose();
+    super.dispose();
+  }
   
   String search = '';
   String category = '';
