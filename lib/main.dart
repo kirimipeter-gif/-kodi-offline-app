@@ -196,7 +196,7 @@ class LocalStore {
 
     db = await openDatabase(
       p.join(base.path, 'kodi_local.db'),
-      version: 7,
+      version: 8,
       onCreate: (d, v) async {
         await d.execute('''
           CREATE TABLE accounts(
