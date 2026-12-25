@@ -1446,10 +1446,26 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
   final username = TextEditingController();
   final password = TextEditingController();
   final confirm = TextEditingController();
+  final ImagePicker adminImagePicker = ImagePicker();
+
+  String? selectedAdminProfilePicture;
 
   bool exists = false;
   bool loading = true;
   bool busy = false;
+
+  Future<void> _pickAdminProfilePicture() async {
+    final XFile? image = await adminImagePicker.pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 85,
+    );
+
+    if (image == null || !mounted) return;
+
+    setState(() {
+      selectedAdminProfilePicture = image.path;
+    });
+  }
 
   @override
   void initState() {
