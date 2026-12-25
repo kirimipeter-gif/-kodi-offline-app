@@ -2517,6 +2517,7 @@ class _MainScreenState extends State<MainScreen>
                 }
 
                 return ListView.builder(
+                  restorationId: 'owner_listings_scroll',
                   padding: const EdgeInsets.all(12),
                   itemCount: rows.length,
                   itemBuilder: (c, i) => ListingCard(
