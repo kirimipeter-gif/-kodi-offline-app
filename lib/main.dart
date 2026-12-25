@@ -2936,7 +2936,8 @@ class _AddListingState extends State<AddListing>
   final List<String> photos = [];
   final _restorablePhotos = RestorableString('[]');
   bool saving = false;
-
+  String get _draftKey =>
+      'add_listing_draft_${widget.user['id'] ?? widget.user['phone'] ?? 'owner'}';
   @override
   String? get restorationId => 'add_listing_form';
 
