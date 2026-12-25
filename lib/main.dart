@@ -610,16 +610,44 @@ Future<Map<String, Object?>?> login(
     return (await db.query('admin_credentials', limit: 1)).isNotEmpty;
   }
 
-  Future<void> createAdmin(String username, String password) async {
+  Future<String?> createAdmin(
+    String username,
+    String password, [
+    String? profilePicturePath,
+  ]) async {
     final salt = const Uuid().v4();
+
+    String? savedProfilePicture;
+
+    if (profilePicturePath != null) {
+      final appDirectory = await getApplicationDocumentsDirectory();
+      final profileDirectory = Directory(
+        p.join(appDirectory.path, 'profile_pictures'),
+      );
+
+      await profileDirectory.create(recursive: true);
+
+      final extension = p.extension(profilePicturePath);
+      final fileName =
+          '${const Uuid().v4()}${extension.isEmpty ? '.jpg' : extension}';
+
+      final savedFile = await File(profilePicturePath).copy(
+        p.join(profileDirectory.path, fileName),
+      );
+
+      savedProfilePicture = savedFile.path;
+    }
 
     await db.insert('admin_credentials', {
       'id': 1,
       'username': username.trim(),
       'salt': salt,
       'pass_hash': hash(password, salt),
+      'profile_picture': savedProfilePicture,
       'created_at': DateTime.now().toIso8601String(),
     });
+
+    return savedProfilePicture;
   }
 
   Future<bool> adminLogin(String username, String password) async {
