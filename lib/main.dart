@@ -3757,7 +3757,16 @@ class _ListingCardState extends State<ListingCard> {
                   ],
                 ),
               ),
-              
+              const SizedBox(
+                width: 110,
+                child: Text(
+                  'Tap photo to enlarge',
+                  style: TextStyle(
+                    fontSize: 9,
+                    color: Colors.black54,
+                  ),
+                ),
+              ),
               const SizedBox(height: 2),
 
               SizedBox(
