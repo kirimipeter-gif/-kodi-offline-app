@@ -3261,7 +3261,9 @@ final amount = int.tryParse(rent.text.replaceAll(',', ''));
             };
 
       await LocalStore.instance.saveListing(listingToSave);
-
+      if (existing == null) {
+        AddListing.drafts.remove(_draftKey);
+      }
       if (mounted) Navigator.pop(context, true);
     } catch (e) {
       if (mounted) {
