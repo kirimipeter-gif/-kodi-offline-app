@@ -665,6 +665,20 @@ Future<Map<String, Object?>?> login(
     return hash(password, a['salt'] as String) == a['pass_hash'];
   }
 
+  Future<String?> adminProfilePicture() async {
+    final rows = await db.query(
+      'admin_credentials',
+      columns: ['profile_picture'],
+      where: 'id=?',
+      whereArgs: [1],
+      limit: 1,
+    );
+
+    if (rows.isEmpty) return null;
+
+    return rows.first['profile_picture'] as String?;
+  }
+
   Future<Map<String, Object?>?> promo() async {
     final r = await db.query(
       'promo_campaign',
