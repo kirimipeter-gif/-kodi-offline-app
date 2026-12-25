@@ -3861,8 +3861,40 @@ if (photos.isNotEmpty)
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Owner: $ownerName'),
-                          Text('Phone / WhatsApp: $ownerPhone'),
+                          Row(
+                            children: [
+                              CircleAvatar(
+                                radius: 12,
+                                backgroundColor: Colors.black12,
+                                backgroundImage:
+                                    owner?['profile_picture'] != null
+                                        ? FileImage(
+                                            File(
+                                              owner!['profile_picture']
+                                                  as String,
+                                            ),
+                                          )
+                                        : null,
+                                child: owner?['profile_picture'] == null
+                                    ? const Icon(
+                                        Icons.person,
+                                        size: 16,
+                                        color: Colors.black,
+                                      )
+                                    : null,
+                              ),
+                              const SizedBox(width: 6),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text('Owner: $ownerName'),
+                                    Text('Phone / WhatsApp: $ownerPhone'),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
                           if (ownerEmail.isNotEmpty)
                             Text('Email: $ownerEmail'),
                         ],
