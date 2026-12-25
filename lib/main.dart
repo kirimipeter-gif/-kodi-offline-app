@@ -3668,20 +3668,53 @@ class _ListingCardState extends State<ListingCard> {
                         crossAxisAlignment:
                             CrossAxisAlignment.start,
                         children: [
-                          if (ownerName.isNotEmpty)
-                            Text(
-                              'Owner: $ownerName',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontSize: 9),
-                            ),
-                          if (ownerPhone.isNotEmpty)
-                            Text(
-                              'Phone: $ownerPhone',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontSize: 9),
-                            ),
+                          Row(
+                            children: [
+                              CircleAvatar(
+                                radius: 12,
+                                backgroundColor: Colors.black12,
+                                backgroundImage:
+                                    owner?['profile_picture'] != null
+                                        ? FileImage(
+                                            File(
+                                              owner!['profile_picture']
+                                                  as String,
+                                            ),
+                                          )
+                                        : null,
+                                child: owner?['profile_picture'] == null
+                                    ? const Icon(
+                                        Icons.person,
+                                        size: 16,
+                                        color: Colors.black,
+                                      )
+                                    : null,
+                              ),
+                              const SizedBox(width: 4),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.start,
+                                  children: [
+                                    if (ownerName.isNotEmpty)
+                                      Text(
+                                        'Owner: $ownerName',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(fontSize: 9),
+                                      ),
+                                    if (ownerPhone.isNotEmpty)
+                                      Text(
+                                        'Phone: $ownerPhone',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(fontSize: 9),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
                           if (ownerPhone.isNotEmpty)
                             Row(
                               mainAxisSize: MainAxisSize.min,
