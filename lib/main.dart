@@ -1563,6 +1563,39 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
                         : 'Create the KODI administrator account once on this device. Keep these credentials private.',
                     textAlign: TextAlign.center,
                   ),
+                  if (!exists) ...[
+                    Center(
+                      child: Column(
+                        children: [
+                          CircleAvatar(
+                            radius: 42,
+                            backgroundColor: Colors.black12,
+                            backgroundImage:
+                                selectedAdminProfilePicture != null
+                                    ? FileImage(
+                                        File(selectedAdminProfilePicture!),
+                                      )
+                                    : null,
+                            child: selectedAdminProfilePicture == null
+                                ? const Icon(
+                                    Icons.person,
+                                    size: 48,
+                                    color: Colors.black,
+                                  )
+                                : null,
+                          ),
+                          TextButton.icon(
+                            onPressed: _pickAdminProfilePicture,
+                            icon: const Icon(Icons.photo_library),
+                            label: const Text(
+                              'Upload Profile Picture (Optional)',
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
                   const SizedBox(height: 24),
                   TextField(
                     controller: username,
