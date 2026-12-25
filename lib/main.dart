@@ -864,6 +864,9 @@ class _AuthScreenState extends State<AuthScreen> {
   bool showCreatePassword = false;
   bool showConfirmPassword = false;
 
+  String? selectedProfilePicture;
+  final ImagePicker profileImagePicker = ImagePicker();
+
   final name = TextEditingController();
   final phone = TextEditingController();
   final email = TextEditingController();
