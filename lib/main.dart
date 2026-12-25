@@ -2537,6 +2537,7 @@ class _MainScreenState extends State<MainScreen>
     final isOwner = widget.user['role'] == 'Owner';
 
     return SingleChildScrollView(
+      restorationId: 'owner_profile_scroll',
       padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
