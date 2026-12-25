@@ -913,6 +913,18 @@ class _AuthScreenState extends State<AuthScreen> {
     }
   }
 
+  Future<void> _pickProfilePicture() async {
+    final XFile? image = await profileImagePicker.pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 85,
+    );
+
+    if (image == null || !mounted) return;
+
+    setState(() {
+      selectedProfilePicture = image.path;
+    });
+  }
 
   Future<void> _createAccount() async {
     final emailValue = email.text.trim();
