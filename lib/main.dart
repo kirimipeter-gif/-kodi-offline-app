@@ -3814,22 +3814,30 @@ class _ListingCardState extends State<ListingCard> {
                               CircleAvatar(
                                 radius: 12,
                                 backgroundColor: Colors.black12,
-                                backgroundImage:
-                                    owner?['profile_picture'] != null
-                                        ? FileImage(
-                                            File(
-                                              owner!['profile_picture']
-                                                  as String,
-                                            ),
-                                          )
-                                        : null,
-                                child: owner?['profile_picture'] == null
-                                    ? const Icon(
+                                child: owner?['profile_picture'] != null
+                                    ? ClipOval(
+                                        child: Image.file(
+                                          File(
+                                            owner!['profile_picture']
+                                                as String,
+                                          ),
+                                          width: 24,
+                                          height: 24,
+                                          fit: BoxFit.cover,
+                                          errorBuilder:
+                                              (context, error, stackTrace) =>
+                                                  const Icon(
+                                            Icons.person,
+                                            size: 16,
+                                            color: Colors.black,
+                                          ),
+                                        ),
+                                      )
+                                    : const Icon(
                                         Icons.person,
                                         size: 16,
                                         color: Colors.black,
-                                      )
-                                    : null,
+                                      ),
                               ),
                               const SizedBox(width: 4),
                               Expanded(
