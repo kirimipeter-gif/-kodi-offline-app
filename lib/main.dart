@@ -2936,6 +2936,7 @@ class _AddListingState extends State<AddListing>
   final List<String> photos = [];
   final _restorablePhotos = RestorableString('[]');
   bool saving = false;
+  bool _draftListenersAttached = false;
   String get _draftKey =>
       'add_listing_draft_${widget.user['id'] ?? widget.user['phone'] ?? 'owner'}';
 
@@ -3083,6 +3084,15 @@ class _AddListingState extends State<AddListing>
 
     if (widget.listing == null) {
       _restoreDraft();
+
+      if (!_draftListenersAttached) {
+        title.addListener(_saveDraft);
+        town.addListener(_saveDraft);
+        rent.addListener(_saveDraft);
+        salePrice.addListener(_saveDraft);
+        desc.addListener(_saveDraft);
+        _draftListenersAttached = true;
+      }
     }
   }
 
