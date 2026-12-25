@@ -3316,6 +3316,7 @@ DropdownButtonFormField<String>(
                   ? (v) => setState(() {
                       cat = v ?? cat;
                       _restorableCategory.value = cat;
+                      _saveDraft();
                     })
                   : null,
             ),
@@ -3338,6 +3339,7 @@ DropdownButtonFormField<String>(
                   ? (v) => setState(() {
                       county = v ?? county;
                       _restorableCounty.value = county;
+                      _saveDraft();
                     })
                   : null,
             ),
