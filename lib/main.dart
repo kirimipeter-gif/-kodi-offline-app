@@ -2879,6 +2879,8 @@ class MyLikesPage extends StatelessWidget {
 }
 
 class AddListing extends StatefulWidget {
+  static final Map<String, Map<String, Object?>> drafts = {};
+
   final Map<String, Object?> user;
   final Map<String, Object?>? listing;
 
