@@ -3518,8 +3518,12 @@ onChanged: (value) {
               'Your listing will be reviewed by KODI administration before it appears to customers.',
               style: TextStyle(color: Colors.black54),
             ),
-            const SizedBox(height: 16),
-            FilledButton(
+          ],
+        ),
+        bottomNavigationBar: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            child: FilledButton(
               style: FilledButton.styleFrom(
                 backgroundColor: orange,
                 padding: const EdgeInsets.all(15),
@@ -3533,7 +3537,7 @@ onChanged: (value) {
                         : 'Submit for Review',
               ),
             ),
-          ],
+          ),
         ),
       );
 }
