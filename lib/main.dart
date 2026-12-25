@@ -2482,6 +2482,26 @@ class _MainScreenState extends State<MainScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Center(
+            child: CircleAvatar(
+              radius: 48,
+              backgroundColor: Colors.black12,
+              backgroundImage:
+                  (widget.user['profile_picture'] as String?) != null
+                      ? FileImage(
+                          File(widget.user['profile_picture'] as String),
+                        )
+                      : null,
+              child: widget.user['profile_picture'] == null
+                  ? const Icon(
+                      Icons.person,
+                      size: 56,
+                      color: Colors.black,
+                    )
+                  : null,
+            ),
+          ),
+          const SizedBox(height: 16),
           Text(
             widget.user['name'] as String,
             style: const TextStyle(
