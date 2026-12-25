@@ -3483,6 +3483,7 @@ onChanged: (value) {
                         setState(() {
                           period = v ?? period;
                           _restorablePeriod.value = period;
+                          _saveDraft();
                         });
                       },
                     ),
