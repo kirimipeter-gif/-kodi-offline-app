@@ -2319,11 +2319,73 @@ class _MainScreenState extends State<MainScreen>
                   'Search rental properties directly from owners.',
                 ),
                 const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  value: _category.value.isEmpty ? null : _category.value,
+                  decoration: const InputDecoration(
+                    labelText: 'Category',
+                    border: OutlineInputBorder(),
+                  ),
+                  items: categories
+                      .map(
+                        (x) => DropdownMenuItem(
+                          value: x,
+                          child: Text(
+                            x,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (v) {
+                    setState(() {
+                      category = v ?? '';
+                      _category.value = category;
+                    });
+                  },
+                ),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  value: _county.value.isEmpty ? null : _county.value,
+                  decoration: const InputDecoration(
+                    labelText: 'County',
+                    border: OutlineInputBorder(),
+                  ),
+                  items: counties
+                      .map(
+                        (x) => DropdownMenuItem(
+                          value: x,
+                          child: Text(x),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (v) {
+                    setState(() {
+                      county = v ?? '';
+                      _county.value = county;
+                    });
+                  },
+                ),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 6,
+                  children: const [
+                    Text('Property, Town and Description'),
+                    Text(
+                      '(Optional)',
+                      style: TextStyle(
+                        color: Colors.black54,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
                 TextField(
                   controller: _searchController.value,
                   onChanged: (v) => setState(() => search = v),
                   onSubmitted: (_) {
                     setState(() {
+                      search = _searchController.value.text;
                       hasSearched = true;
                       _hasSearched.value = true;
                     });
@@ -2332,73 +2394,34 @@ class _MainScreenState extends State<MainScreen>
                     prefixIcon: IconButton(
                       onPressed: () {
                         setState(() {
+                          search = _searchController.value.text;
                           hasSearched = true;
                           _hasSearched.value = true;
                         });
                       },
                       icon: const Icon(Icons.search),
                     ),
-                    hintText: 'Optional',
                     border: const OutlineInputBorder(),
                   ),
                 ),
-                
-                const SizedBox(height: 8),
-                
-                Column(
-                  children: [
-                    DropdownButtonFormField<String>(
-                      value: _category.value.isEmpty ? null : _category.value,
-                      decoration: const InputDecoration(
-                        labelText: 'Category',
-                        border: OutlineInputBorder(),
-                      ),
-                      items: categories
-                          .map(
-                            (x) => DropdownMenuItem(
-                              value: x,
-                              child: Text(
-                                x,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          )
-                          .toList(),
-                      onChanged: (v) {
-                        setState(() {
-                          category = v ?? '';
-                          _category.value = category;
-                        });
-                      },
-                    ),
-                    const SizedBox(height: 12),
-                    DropdownButtonFormField<String>(
-                      value: _county.value.isEmpty ? null : _county.value,
-                      decoration: const InputDecoration(
-                        labelText: 'County',
-                        border: OutlineInputBorder(),
-                      ),
-                      items: counties
-                          .map(
-                            (x) => DropdownMenuItem(
-                              value: x,
-                              child: Text(x),
-                            ),
-                          )
-                          .toList(),
-                      onChanged: (v) {
-                        setState(() {
-                          county = v ?? '';
-                          _county.value = county;
-                        });
-                      },
-                    ),
-                  ],
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: () {
+                      setState(() {
+                        search = _searchController.value.text;
+                        hasSearched = true;
+                        _hasSearched.value = true;
+                      });
+                    },
+                    icon: const Icon(Icons.search),
+                    label: const Text('Search'),
+                  ),
                 ),
-
               ],
             ),
-          ),
+          ),        
           Expanded(
             child: !hasSearched
                 ? const Center(
