@@ -1222,6 +1222,32 @@ Widget _passwordField({
           style: TextStyle(color: Colors.black54),
         ),
         const SizedBox(height: 22),
+        Center(
+          child: Column(
+            children: [
+              CircleAvatar(
+                radius: 42,
+                backgroundColor: Colors.black12,
+                backgroundImage: selectedProfilePicture != null
+                    ? FileImage(File(selectedProfilePicture!))
+                    : null,
+                child: selectedProfilePicture == null
+                    ? const Icon(
+                        Icons.person,
+                        size: 48,
+                        color: Colors.black,
+                      )
+                    : null,
+              ),
+              TextButton.icon(
+                onPressed: _pickProfilePicture,
+                icon: const Icon(Icons.photo_library),
+                label: const Text('Upload Profile Picture (Optional)'),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
         TextField(
           controller: name,
           textCapitalization: TextCapitalization.words,
