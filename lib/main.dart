@@ -994,6 +994,7 @@ class _AuthScreenState extends State<AuthScreen> {
         emailValue,
         role,
         password.text,
+        selectedProfilePicture,
       );
 
       if (!mounted) return;
