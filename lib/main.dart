@@ -3080,6 +3080,10 @@ class _AddListingState extends State<AddListing>
       rent.text = formatRentAmount(widget.listing!['rent']);
       desc.text = (widget.listing!['description'] ?? '').toString();
     }
+
+    if (widget.listing == null) {
+      _restoreDraft();
+    }
   }
 
   @override
