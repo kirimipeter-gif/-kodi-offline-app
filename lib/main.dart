@@ -3002,7 +3002,8 @@ class _AddListingState extends State<AddListing>
 
     _restorablePhotos.value = jsonEncode(photos);
   }
-  
+
+  @override
   void restoreState(
     RestorationBucket? oldBucket,
     bool initialRestore,
