@@ -2589,6 +2589,129 @@ class _MainScreenState extends State<MainScreen>
     );
   }
 
+        await LocalStore.instance.updateAccountProfilePicture(
+      widget.user['id'] as String,
+      result['path'] as String?,
+    );
+
+    final updatedAccount = await LocalStore.instance.accountById(
+      widget.user['id'] as String,
+    );
+
+     if (!mounted || updatedAccount == null) return;
+
+    widget.onSwitch(updatedAccount);
+    setState(() {});
+
+    snack(
+      context,
+      savedPicture == null
+          ? 'Profile picture set to default.'
+          : 'Profile picture updated.',
+    );
+  }   
+    if (!mounted || updatedAccount == null) return;
+
+    widget.onSwitch(updatedAccount);
+    setState(() {});
+
+    snack(
+      context,
+      savedPicture == null
+          ? 'Profile picture set to default.'
+          : 'Profile picture updated.',
+    );
+  }
+ 
+  Future<void> _editProfilePicture() async {
+    final picker = ImagePicker();
+    String? selectedPicture;
+
+    final result = await showDialog<Map<String, Object?>>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) => AlertDialog(
+          title: const Text('Edit Profile'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CircleAvatar(
+                radius: 48,
+                backgroundColor: Colors.black12,
+                backgroundImage: selectedPicture != null
+                    ? FileImage(File(selectedPicture!))
+                    : null,
+                child: selectedPicture == null
+                    ? const Icon(
+                        Icons.person,
+                        size: 56,
+                        color: Colors.black,
+                      )
+                    : null,
+              ),
+              const SizedBox(height: 12),
+              TextButton.icon(
+                onPressed: () async {
+                  final image = await picker.pickImage(
+                    source: ImageSource.gallery,
+                    imageQuality: 85,
+                  );
+
+                  if (image != null) {
+                    setDialogState(() {
+                      selectedPicture = image.path;
+                    });
+                  }
+                },
+                icon: const Icon(Icons.photo_library),
+                label: const Text('Upload Picture'),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () {
+                Navigator.pop(dialogContext, {
+                  'save': true,
+                  'path': selectedPicture,
+                });
+              },
+              child: const Text('Save'),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    if (result == null || result['save'] != true) return;
+
+    final savedPicture =
+        await LocalStore.instance.updateAccountProfilePicture(
+      widget.user['id'] as String,
+      result['path'] as String?,
+    );
+
+    final updatedAccount = await LocalStore.instance.accountById(
+      widget.user['id'] as String,
+    );
+
+    if (!mounted || updatedAccount == null) return;
+
+    widget.onSwitch(updatedAccount);
+    setState(() {});
+
+    snack(
+      context,
+      savedPicture == null
+          ? 'Profile picture set to default.'
+          : 'Profile picture updated.',
+    );
+  }
+ 
   Widget _profileOption(IconData icon, String label) {
     return ListTile(
       leading: Icon(icon),
@@ -2607,11 +2730,15 @@ class _MainScreenState extends State<MainScreen>
           return;
         }
 
+        if (label == 'Edit Profile') {
+          _editProfilePicture();
+          return;
+        }
+
         snack(context, '$label will be available in the online release.');
       },
     );
   }
-
 
   void _menuAction(String value) {
     final messages = {
