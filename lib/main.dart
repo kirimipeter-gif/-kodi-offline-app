@@ -3445,6 +3445,7 @@ onChanged: (value) {
                         transactionType = value!;
                         _restorableTransactionType.value =
                             transactionType;
+                        _saveDraft();
                       });
                     }
                   : null,
