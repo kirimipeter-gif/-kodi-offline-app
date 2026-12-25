@@ -2456,11 +2456,13 @@ class _MainScreenState extends State<MainScreen>
                         padding: const EdgeInsets.all(12),
                         itemCount: rows.length,
                         itemBuilder: (c, i) => ListingCard(
+                          key: ValueKey(rows[i]['id']),
                           row: rows[i],
                           isOwner: false,
                           customerId: widget.user['role'] == 'Customer'
                               ? widget.user['id'] as String
                               : null,
+                        ),
                         ),
                       );
                     },
