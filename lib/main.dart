@@ -2589,40 +2589,6 @@ class _MainScreenState extends State<MainScreen>
     );
   }
 
-        await LocalStore.instance.updateAccountProfilePicture(
-      widget.user['id'] as String,
-      result['path'] as String?,
-    );
-
-    final updatedAccount = await LocalStore.instance.accountById(
-      widget.user['id'] as String,
-    );
-
-     if (!mounted || updatedAccount == null) return;
-
-    widget.onSwitch(updatedAccount);
-    setState(() {});
-
-    snack(
-      context,
-      savedPicture == null
-          ? 'Profile picture set to default.'
-          : 'Profile picture updated.',
-    );
-  }   
-    if (!mounted || updatedAccount == null) return;
-
-    widget.onSwitch(updatedAccount);
-    setState(() {});
-
-    snack(
-      context,
-      savedPicture == null
-          ? 'Profile picture set to default.'
-          : 'Profile picture updated.',
-    );
-  }
- 
   Future<void> _editProfilePicture() async {
     final picker = ImagePicker();
     String? selectedPicture;
