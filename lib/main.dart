@@ -3188,6 +3188,7 @@ class _AddListingState extends State<AddListing>
     if (!mounted) return;
 
     _restorablePhotos.value = jsonEncode(photos);
+    _saveDraft();
     setState(() {});
   }
 
