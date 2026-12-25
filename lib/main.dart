@@ -493,8 +493,43 @@ Future<Map<String, Object?>?> login(
     );
 
     return rows.isEmpty ? null : rows.first;
-  }  
-  
+  }
+
+  Future<String?> updateAccountProfilePicture(
+    String accountId,
+    String? sourcePath,
+  ) async {
+    String? savedProfilePicture;
+
+    if (sourcePath != null) {
+      final appDirectory = await getApplicationDocumentsDirectory();
+      final profileDirectory = Directory(
+        p.join(appDirectory.path, 'profile_pictures'),
+      );
+
+      await profileDirectory.create(recursive: true);
+
+      final extension = p.extension(sourcePath);
+      final fileName =
+          '${const Uuid().v4()}${extension.isEmpty ? '.jpg' : extension}';
+
+      final savedFile = await File(sourcePath).copy(
+        p.join(profileDirectory.path, fileName),
+      );
+
+      savedProfilePicture = savedFile.path;
+    }
+
+    await db.update(
+      'accounts',
+      {'profile_picture': savedProfilePicture},
+      where: 'id=?',
+      whereArgs: [accountId],
+    );
+
+    return savedProfilePicture;
+  }
+
   Future<void> addFavourite(
     String customerId,
     String listingId,
