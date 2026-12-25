@@ -1564,10 +1564,16 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
       );
 
       if (ok && mounted) {
+        final adminProfilePicture =
+            await LocalStore.instance.adminProfilePicture();
+
+        if (!mounted) return;
+
         Navigator.pop(context, {
           'id': 'admin',
           'name': 'KODI Administrator',
           'role': 'Administrator',
+          'profile_picture': adminProfilePicture,
         });
       } else if (mounted) {
         snack(context, 'Administrator username or password is incorrect.');
