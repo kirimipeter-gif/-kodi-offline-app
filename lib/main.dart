@@ -2463,7 +2463,6 @@ class _MainScreenState extends State<MainScreen>
                               ? widget.user['id'] as String
                               : null,
                         ),
-                        ),
                       );
                     },
                   ),
