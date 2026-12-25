@@ -2938,10 +2938,71 @@ class _AddListingState extends State<AddListing>
   bool saving = false;
   String get _draftKey =>
       'add_listing_draft_${widget.user['id'] ?? widget.user['phone'] ?? 'owner'}';
+
   @override
   String? get restorationId => 'add_listing_form';
 
-  @override
+  void _saveDraft() {
+    if (widget.listing != null) return;
+
+    AddListing.drafts[_draftKey] = {
+      'title': title.text,
+      'town': town.text,
+      'rent': rent.text,
+      'salePrice': salePrice.text,
+      'description': desc.text,
+      'category': cat,
+      'county': county,
+      'period': period,
+      'transactionType': transactionType,
+      'photos': List<String>.from(photos),
+    };
+  }
+
+  void _restoreDraft() {
+    if (widget.listing != null) return;
+
+    final draft = AddListing.drafts[_draftKey];
+    if (draft == null) return;
+
+    title.text = (draft['title'] ?? '').toString();
+    town.text = (draft['town'] ?? '').toString();
+    rent.text = (draft['rent'] ?? '').toString();
+    salePrice.text = (draft['salePrice'] ?? '').toString();
+    desc.text = (draft['description'] ?? '').toString();
+
+    if (categories.contains(draft['category'])) {
+      cat = draft['category'] as String;
+      _restorableCategory.value = cat;
+    }
+
+    if (counties.contains(draft['county'])) {
+      county = draft['county'] as String;
+      _restorableCounty.value = county;
+    }
+
+    period = (draft['period'] ?? period).toString();
+    transactionType =
+        (draft['transactionType'] ?? transactionType).toString();
+
+    _restorablePeriod.value = period;
+    _restorableTransactionType.value = transactionType;
+
+    final savedPhotos = draft['photos'];
+    if (savedPhotos is List) {
+      photos
+        ..clear()
+        ..addAll(
+          savedPhotos
+              .whereType<String>()
+              .where((path) => path.isNotEmpty && File(path).existsSync())
+              .take(LocalStore.maxPhotos),
+        );
+    }
+
+    _restorablePhotos.value = jsonEncode(photos);
+  }
+  
   void restoreState(
     RestorationBucket? oldBucket,
     bool initialRestore,
