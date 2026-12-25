@@ -2755,7 +2755,22 @@ class _MainScreenState extends State<MainScreen>
             ),
             ...list.map(
               (a) => ListTile(
-                leading: const Icon(Icons.account_circle),
+                leading: CircleAvatar(
+                  radius: 22,
+                  backgroundColor: Colors.black12,
+                  backgroundImage: a['profile_picture'] != null
+                      ? FileImage(
+                          File(a['profile_picture'] as String),
+                        )
+                      : null,
+                  child: a['profile_picture'] == null
+                      ? const Icon(
+                          Icons.person,
+                          size: 26,
+                          color: Colors.black,
+                        )
+                      : null,
+                ),
                 title: Text(a['name'] as String),
 subtitle: Text(
   '${a['role']} • ${a['email'] ?? 'No email added'}',
