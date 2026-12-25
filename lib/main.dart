@@ -417,10 +417,32 @@ class LocalStore {
     String phone,
     String email,
     String role,
-    String password,
-  ) async {
+    String password, [
+    String? profilePicturePath,
+  ]) async {
     final salt = const Uuid().v4();
     final emailValue = email.trim().toLowerCase();
+
+    String? savedProfilePicture;
+
+    if (profilePicturePath != null) {
+      final appDirectory = await getApplicationDocumentsDirectory();
+      final profileDirectory = Directory(
+        p.join(appDirectory.path, 'profile_pictures'),
+      );
+
+      await profileDirectory.create(recursive: true);
+
+      final extension = p.extension(profilePicturePath);
+      final fileName =
+          '${const Uuid().v4()}${extension.isEmpty ? '.jpg' : extension}';
+
+      final savedFile = await File(profilePicturePath).copy(
+        p.join(profileDirectory.path, fileName),
+      );
+
+      savedProfilePicture = savedFile.path;
+    }
 
     await db.insert('accounts', {
       'id': const Uuid().v4(),
@@ -430,6 +452,7 @@ class LocalStore {
       'role': role,
       'salt': salt,
       'pass_hash': hash(password, salt),
+      'profile_picture': savedProfilePicture,
       'created_at': DateTime.now().toIso8601String(),
     });
   }
