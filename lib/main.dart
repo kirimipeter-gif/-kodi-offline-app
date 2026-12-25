@@ -1525,9 +1525,11 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
       }
 
       try {
-        await LocalStore.instance.createAdmin(
+        final adminProfilePicture =
+            await LocalStore.instance.createAdmin(
           username.text,
           password.text,
+          selectedAdminProfilePicture,
         );
 
         if (mounted) {
@@ -1535,6 +1537,7 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
             'id': 'admin',
             'name': 'KODI Administrator',
             'role': 'Administrator',
+            'profile_picture': adminProfilePicture,
           });
         }
       } catch (e) {
