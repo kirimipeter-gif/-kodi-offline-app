@@ -4146,6 +4146,8 @@ if (photos.isNotEmpty)
                             );
                           }
 
+                          if (!mounted) return;
+
                           widget.onChanged?.call();
                         },
                         itemBuilder: (_) => [
