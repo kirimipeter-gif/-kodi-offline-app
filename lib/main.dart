@@ -4100,6 +4100,8 @@ if (photos.isNotEmpty)
                               },
                             );
 
+                            if (!mounted) return;
+
                             if (result == true) {
                               widget.onChanged?.call();
                             }
