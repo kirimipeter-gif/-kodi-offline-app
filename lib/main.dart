@@ -2229,42 +2229,51 @@ class _MainScreenState extends State<MainScreen>
         }
       },
       child: Scaffold(
-        actions: [
-          if (!guest)
-            IconButton(
-              tooltip: 'Switch account',
-              onPressed: _switch,
-              icon: const Icon(Icons.switch_account),
+        appBar: AppBar(
+          title: const Text(
+            'KODI.',
+            style: TextStyle(
+              color: orange,
+              fontWeight: FontWeight.w900,
+              fontSize: 25,
             ),
-          PopupMenuButton<String>(
-            onSelected: _menuAction,
-            itemBuilder: (_) => const [
-              PopupMenuItem(value: 'settings', child: Text('Settings')),
-              PopupMenuItem(value: 'version', child: Text('App version')),
-              PopupMenuItem(value: 'help', child: Text('Help & FAQs')),
-              PopupMenuItem(value: 'contact', child: Text('Contact us')),
-              PopupMenuItem(value: 'about', child: Text('About KODI.')),
-              PopupMenuItem(value: 'notifications', child: Text('Notifications')),
-              PopupMenuItem(value: 'terms', child: Text('Terms & Conditions')),
-              PopupMenuItem(value: 'privacy', child: Text('Privacy Policy')),
-            ],
           ),
-        ],
-      ),
-      body: IndexedStack(
-        index: _tab.value,
-        children: pages,
-      ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _tab.value,
-        onDestinationSelected: (v) {
-          if (guest && v == 1) {
-            widget.onLogout();
-            return;
-          }
-          setState(() => _tab.value = v);
-        },
-        destinations: owner
+          actions: [
+            if (!guest)
+              IconButton(
+                tooltip: 'Switch account',
+                onPressed: _switch,
+                icon: const Icon(Icons.switch_account),
+              ),
+            PopupMenuButton<String>(
+              onSelected: _menuAction,
+              itemBuilder: (_) => const [
+                PopupMenuItem(value: 'settings', child: Text('Settings')),
+                PopupMenuItem(value: 'version', child: Text('App version')),
+                PopupMenuItem(value: 'help', child: Text('Help & FAQs')),
+                PopupMenuItem(value: 'contact', child: Text('Contact us')),
+                PopupMenuItem(value: 'about', child: Text('About KODI.')),
+                PopupMenuItem(value: 'notifications', child: Text('Notifications')),
+                PopupMenuItem(value: 'terms', child: Text('Terms & Conditions')),
+                PopupMenuItem(value: 'privacy', child: Text('Privacy Policy')),
+              ],
+            ),
+          ],
+        ),
+        body: IndexedStack(
+          index: _tab.value,
+          children: pages,
+        ),
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: _tab.value,
+          onDestinationSelected: (v) {
+            if (guest && v == 1) {
+              widget.onLogout();
+              return;
+            }
+            setState(() => _tab.value = v);
+          },
+          destinations: owner
             ? const [
                 NavigationDestination(
                   icon: Icon(Icons.home_work_outlined),
