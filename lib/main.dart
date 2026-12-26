@@ -2658,6 +2658,7 @@ class _MainScreenState extends State<MainScreen>
                     imageQuality: 85,
                   );
 
+                  if (!dialogContext.mounted) return;
                   if (image != null) {
                     setDialogState(() {
                       selectedPicture = image.path;
