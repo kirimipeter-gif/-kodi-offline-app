@@ -2400,16 +2400,6 @@ class _MainScreenState extends State<MainScreen>
                     });
                   },
                   decoration: InputDecoration(
-                    prefixIcon: IconButton(
-                      onPressed: () {
-                        setState(() {
-                          search = _searchController.value.text;
-                          hasSearched = true;
-                          _hasSearched.value = true;
-                        });
-                      },
-                      icon: const Icon(Icons.search),
-                    ),
                     border: const OutlineInputBorder(),
                   ),
                 ),
