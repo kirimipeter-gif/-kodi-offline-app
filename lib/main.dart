@@ -3184,6 +3184,7 @@ class _AddListingState extends State<AddListing>
       maxWidth: 1600,
     );
 
+    if (!mounted) return;
     if (xs.isEmpty) return;
 
     final dir = await getApplicationDocumentsDirectory();
