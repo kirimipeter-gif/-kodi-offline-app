@@ -2217,26 +2217,17 @@ class _MainScreenState extends State<MainScreen>
             ? [_browsePage()]
             : [_browsePage(), _profilePage()];
 
-    return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, result) {
-        if (didPop) return;
-
-        if (_tab.value != 0) {
-          setState(() => _tab.value = 0);
-        }
-      },
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text(
-            'KODI.',
-            style: TextStyle(
-              color: orange,
-              fontWeight: FontWeight.w900,
-              fontSize: 25,
-            ),
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(
+          'KODI.',
+          style: TextStyle(
+            color: orange,
+            fontWeight: FontWeight.w900,
+            fontSize: 25,
           ),
-          actions: [
+        ),
+        actions: [
           if (!guest)
             IconButton(
               tooltip: 'Switch account',
