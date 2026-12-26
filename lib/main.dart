@@ -4132,6 +4132,8 @@ if (photos.isNotEmpty)
                               ),
                             );
 
+                            if (!mounted) return;
+
                             if (confirm != true) return;
 
                             await LocalStore.instance.deleteListing(
