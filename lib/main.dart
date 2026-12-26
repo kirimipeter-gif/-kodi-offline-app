@@ -2833,7 +2833,7 @@ subtitle: Text(
       },
     );
 
-    if (changed == true) setState(() {});
+    if (changed == true && mounted) setState(() {});
   }
 }
 
