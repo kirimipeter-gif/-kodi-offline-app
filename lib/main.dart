@@ -3575,6 +3575,7 @@ class ListingCard extends StatefulWidget {
 class _ListingCardState extends State<ListingCard> {
   late Future<Map<String, Object?>?> _ownerFuture;
   int _likeCount = 0;
+  int _currentCardPhotoIndex = 0;
   bool _hasLiked = false;
 
   @override
@@ -3713,19 +3714,31 @@ class _ListingCardState extends State<ListingCard> {
                           MaterialPageRoute(
                             builder: (_) => EnlargedPropertyView(
                               row: widget.row,
-                              initialIndex: 0,
+                              initialIndex: _currentCardPhotoIndex,
                             ),
                           ),
                         );
                       },
                       child: photos.isNotEmpty
-                          ? Image.file(
-                              File(photos.first),
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => Container(
-                                color: Colors.black12,
-                                child: const Icon(Icons.image_not_supported),
-                              ),
+                          ? PageView.builder(
+                              itemCount: photos.length,
+                              onPageChanged: (index) {
+                                setState(() {
+                                  _currentCardPhotoIndex = index;
+                                });
+                              },
+                              itemBuilder: (context, index) {
+                                return Image.file(
+                                  File(photos[index]),
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, __, ___) => Container(
+                                    color: Colors.black12,
+                                    child: const Icon(
+                                      Icons.image_not_supported,
+                                    ),
+                                  ),
+                                );
+                              },
                             )
                           : Container(
                               color: Colors.black12,
