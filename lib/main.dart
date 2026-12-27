@@ -2295,7 +2295,7 @@ class _MainScreenState extends State<MainScreen>
             : [_browsePage(), _profilePage()];
 
     return PopScope(
-      canPop: _tab.value == 0 && !guest,
+      canPop: false,
       onPopInvokedWithResult: (didPop, result) {
         if (didPop) return;
 
