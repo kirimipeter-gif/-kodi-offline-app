@@ -884,22 +884,9 @@ class KodiApp extends StatefulWidget {
   State<KodiApp> createState() => _KodiAppState();
 }
 
+
 class _KodiAppState extends State<KodiApp> {
-  Map<String, Object?>? user;
-  
   ThemeMode themeMode = ThemeMode.light;
-  
-  void _browseAsGuest() {
-    setState(() {
-      user = {
-        'id': 'guest',
-        'name': 'Guest',
-        'phone': '',
-        'email': '',
-        'role': 'Customer',
-      };
-    });
-  }
 
   @override
   Widget build(BuildContext context) => MaterialApp(
@@ -925,22 +912,112 @@ class _KodiAppState extends State<KodiApp> {
           useMaterial3: true,
         ),
         themeMode: themeMode,
-        home: user == null
-            ? AuthScreen(
-                onLogin: (u) => setState(() => user = u),
-                onBrowseGuest: _browseAsGuest,
-              )
-            : user!['role'] == 'Administrator'
-                ? AdminScreen(
-                    onLogout: () => setState(() => user = null),
-                  )
-                : MainScreen(
-                    user: user!,
-                    onLogout: () => setState(() => user = null),
-                    onSwitch: (u) => setState(() => user = u),
-                  ),
+        home: const _SessionRoot(),
       );
 }
+
+class _SessionRoot extends StatefulWidget {
+  const _SessionRoot();
+
+  @override
+  State<_SessionRoot> createState() => _SessionRootState();
+}
+
+class _SessionRootState extends State<_SessionRoot>
+    with RestorationMixin {
+  final RestorableString _savedSession = RestorableString('');
+  Map<String, Object?>? user;
+
+  @override
+  String? get restorationId => 'kodi_session_root';
+
+  @override
+  void restoreState(
+    RestorationBucket? oldBucket,
+    bool initialRestore,
+  ) {
+    registerForRestoration(_savedSession, 'active_user_session');
+
+    final saved = _savedSession.value;
+
+    if (saved.isEmpty) {
+      user = null;
+      return;
+    }
+
+    try {
+      final decoded = jsonDecode(saved);
+
+      if (decoded is Map<String, dynamic> &&
+          decoded['id'] is String &&
+          decoded['role'] is String) {
+        user = Map<String, Object?>.from(decoded);
+      } else {
+        user = null;
+        _savedSession.value = '';
+      }
+    } catch (_) {
+      user = null;
+      _savedSession.value = '';
+    }
+  }
+
+  void _setUser(Map<String, Object?>? nextUser) {
+    final safeSession = nextUser == null
+        ? null
+        : <String, Object?>{
+            'id': nextUser['id'],
+            'name': nextUser['name'],
+            'phone': nextUser['phone'],
+            'email': nextUser['email'],
+            'role': nextUser['role'],
+            'profile_picture': nextUser['profile_picture'],
+          };
+
+    setState(() {
+      user = safeSession;
+      _savedSession.value =
+          safeSession == null ? '' : jsonEncode(safeSession);
+    });
+  }
+
+  void _browseAsGuest() {
+    _setUser({
+      'id': 'guest',
+      'name': 'Guest',
+      'phone': '',
+      'email': '',
+      'role': 'Customer',
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (user == null) {
+      return AuthScreen(
+        onLogin: _setUser,
+        onBrowseGuest: _browseAsGuest,
+      );
+    }
+
+    if (user!['role'] == 'Administrator') {
+      return AdminScreen(onLogout: () => _setUser(null));
+    }
+
+    return MainScreen(
+      user: user!,
+      onLogout: () => _setUser(null),
+      onSwitch: _setUser,
+    );
+  }
+
+  @override
+  void dispose() {
+    _savedSession.dispose();
+    super.dispose();
+  }
+}
+
 
 class AuthScreen extends StatefulWidget {
   final ValueChanged<Map<String, Object?>> onLogin;
