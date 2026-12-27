@@ -2301,7 +2301,7 @@ class _MainScreenState extends State<MainScreen>
 
         if (_tab.value != 0) {
           setState(() => _tab.value = 0);
-        } else if (guest) {
+        } else if (guest || !owner) {
           widget.onLogout();
         }
       },
