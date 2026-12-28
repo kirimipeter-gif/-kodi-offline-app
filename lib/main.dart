@@ -4171,13 +4171,16 @@ if (photos.isNotEmpty)
                               return;
                             }
 
-                            final result = await Navigator.restorablePush(
+                            final result = await Navigator.push<Object?>(
                               context,
-                              AddListing.restorationRouteBuilder,
-                              arguments: {
-                                'user': owner,
-                                'listing': widget.row,
-                              },
+                              MaterialPageRoute<Object?>(
+                                builder: (_) => AddListing(
+                                  user: Map<String, Object?>.from(owner),
+                                  listing: Map<String, Object?>.from(
+                                    widget.row,
+                                  ),
+                                ),
+                              ),
                             );
 
                             if (!mounted) return;
