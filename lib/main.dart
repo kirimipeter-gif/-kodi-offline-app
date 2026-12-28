@@ -1051,7 +1051,7 @@ class _AuthScreenState extends State<AuthScreen>
   bool adminLoading = true;
   bool showAdminPassword = false;
   bool showAdminConfirmPassword = false;
-
+  int _logoTapCount = 0;
   final _restorableName = RestorableTextEditingController();
   final _restorablePhone = RestorableTextEditingController();
   final _restorableRole = RestorableString('Customer');
@@ -1332,10 +1332,19 @@ class _AuthScreenState extends State<AuthScreen>
     setState(() => page = 'admin');
     await _loadAdmin();
   }
+  void _handleLogoTap() {
+    _logoTapCount++;
 
+    if (_logoTapCount >= 10) {
+      _logoTapCount = 0;
+      
+      _openAdmin();
+    }
+  }
+  
   Widget _logo() {
     return GestureDetector(
-      onLongPress: _openAdmin,
+      onTap: _handleLogoTap,
       child: Image.asset(
         'assets/kodi_logo.png',
         height: 190,
@@ -1344,28 +1353,27 @@ class _AuthScreenState extends State<AuthScreen>
     );
   }
 
-
-Widget _passwordField({
-  required TextEditingController controller,
-  required String label,
-  required bool visible,
-  required VoidCallback onToggle,
-}) {
-  return TextField(
-    controller: controller,
-    obscureText: !visible,
-    decoration: InputDecoration(
-      labelText: label,
-      border: const OutlineInputBorder(),
-      suffixIcon: IconButton(
-        onPressed: onToggle,
-        icon: Icon(
-          visible ? Icons.visibility : Icons.visibility_off,
+  Widget _passwordField({
+    required TextEditingController controller,
+    required String label,
+    required bool visible,
+    required VoidCallback onToggle,
+  }) {
+    return TextField(
+      controller: controller,
+      obscureText: !visible,
+      decoration: InputDecoration(
+        labelText: label,
+        border: const OutlineInputBorder(),
+        suffixIcon: IconButton(
+          onPressed: onToggle,
+          icon: Icon(
+            visible ? Icons.visibility : Icons.visibility_off,
+          ),
         ),
       ),
-    ),
-  );
-}
+    );
+  }
 
   Widget _backButton() {
     return TextButton.icon(
