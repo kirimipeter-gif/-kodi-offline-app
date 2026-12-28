@@ -2232,6 +2232,7 @@ class _MainScreenState extends State<MainScreen>
   final RestorableString _category = RestorableString('');
   final RestorableString _county = RestorableString('');
   final RestorableBool _hasSearched = RestorableBool(false);
+  final RestorableBool _showAddListing = RestorableBool(false);
   @override
   String? get restorationId => 'main_screen';
   @override
@@ -2248,6 +2249,7 @@ class _MainScreenState extends State<MainScreen>
     county = _county.value;
     registerForRestoration(_hasSearched, 'search_results_shown');
     hasSearched = _hasSearched.value;
+    registerForRestoration(_showAddListing, 'show_add_listing');
   }
   
   @override
@@ -2257,6 +2259,7 @@ class _MainScreenState extends State<MainScreen>
     _category.dispose();
     _county.dispose();
     _hasSearched.dispose();
+    _showAddListing.dispose();
     super.dispose();
   }
   
