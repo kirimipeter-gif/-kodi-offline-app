@@ -2969,6 +2969,8 @@ class AddListing extends StatefulWidget {
     required this.user,
     this.listing,
   });
+
+  @pragma('vm:entry-point')
   static Route<Object?> restorationRouteBuilder(
     BuildContext context,
     Object? arguments,
