@@ -1239,7 +1239,7 @@ class _AuthScreenState extends State<AuthScreen>
       if (mounted) setState(() => busy = false);
     }
   }
-  
+
   Future<void> _pickProfilePicture() async {
     final XFile? image = await profileImagePicker.pickImage(
       source: ImageSource.gallery,
@@ -1698,6 +1698,164 @@ Widget _passwordField({
     );
   }
 
+  Widget _adminForgotPasswordPage() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Icon(
+          Icons.lock_reset,
+          size: 54,
+          color: orange,
+        ),
+        const SizedBox(height: 24),
+        const Text(
+          'Forgot Administrator Password?',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 23,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 16),
+        const Text(
+          'Password recovery requires an internet connection.',
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: 12),
+        const Text(
+          'This feature will be available in the online version of KODI. Your administrator password cannot be reset in offline mode.',
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: 28),
+        FilledButton(
+          style: FilledButton.styleFrom(
+            backgroundColor: orange,
+            padding: const EdgeInsets.all(16),
+          ),
+          onPressed: () => setState(() => page = 'admin'),
+          child: const Text('Back to Administrator Login'),
+        ),
+      ],
+    );
+  }
+
+  Widget _adminPage() {
+    if (adminLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Icon(
+          Icons.admin_panel_settings,
+          size: 54,
+          color: orange,
+        ),
+        const SizedBox(height: 12),
+        Text(
+          adminExists
+              ? 'Administrator login'
+              : 'Set up private administrator',
+          style: const TextStyle(
+            fontSize: 23,
+            fontWeight: FontWeight.bold,
+          ),
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: 8),
+        Text(
+          adminExists
+              ? 'This private area is not part of public registration.'
+              : 'Create the KODI administrator account once on this device. Keep these credentials private.',
+          textAlign: TextAlign.center,
+        ),
+        if (!adminExists) ...[
+          const SizedBox(height: 16),
+          CircleAvatar(
+            radius: 42,
+            backgroundColor: Colors.black12,
+            backgroundImage: selectedAdminProfilePicture != null
+                ? FileImage(File(selectedAdminProfilePicture!))
+                : null,
+            child: selectedAdminProfilePicture == null
+                ? const Icon(
+                    Icons.person,
+                    size: 48,
+                    color: Colors.black,
+                  )
+                : null,
+          ),
+          TextButton.icon(
+            onPressed: busy ? null : _pickProfilePicture,
+            icon: const Icon(Icons.photo_library),
+            label: const Text('Upload Profile Picture (Optional)'),
+          ),
+        ],
+        const SizedBox(height: 16),
+        TextField(
+          controller: adminUsername,
+          decoration: const InputDecoration(
+            labelText: 'Administrator username',
+            border: OutlineInputBorder(),
+          ),
+        ),
+        const SizedBox(height: 12),
+        _passwordField(
+          controller: password,
+          label: 'Password (minimum 10 characters)',
+          visible: showAdminPassword,
+          onToggle: () {
+            setState(() {
+              showAdminPassword = !showAdminPassword;
+            });
+          },
+        ),
+        if (adminExists)
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              onPressed: () => setState(() => page = 'admin_forgot'),
+              child: const Text('Forgot Password?'),
+            ),
+          ),
+        if (!adminExists) ...[
+          const SizedBox(height: 12),
+          _passwordField(
+            controller: confirmPassword,
+            label: 'Confirm password',
+            visible: showAdminConfirmPassword,
+            onToggle: () {
+              setState(() {
+                showAdminConfirmPassword =
+                    !showAdminConfirmPassword;
+              });
+            },
+          ),
+        ],
+        const SizedBox(height: 20),
+        FilledButton(
+          style: FilledButton.styleFrom(
+            backgroundColor: orange,
+            padding: const EdgeInsets.all(16),
+          ),
+          onPressed: busy ? null : _submitAdmin,
+          child: Text(
+            busy
+                ? 'Please wait...'
+                : adminExists
+                    ? 'Unlock admin dashboard'
+                    : 'Create administrator account',
+          ),
+        ),
+        TextButton(
+          onPressed: () => setState(() => page = 'welcome'),
+          child: const Text('Back to Welcome'),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     Widget content;
@@ -1708,10 +1866,13 @@ Widget _passwordField({
       content = _registerPage();
     } else if (page == 'forgot') {
       content = _forgotPasswordPage();
+    } else if (page == 'admin') {
+      content = _adminPage();
+    } else if (page == 'admin_forgot') {
+      content = _adminForgotPasswordPage();
     } else {
       content = _welcomePage();
     }
-
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, result) {
@@ -1725,6 +1886,8 @@ Widget _passwordField({
           setState(() => page = 'welcome');
         } else if (page == 'admin') {
           setState(() => page = 'welcome');
+        } else if (page == 'admin_forgot') {
+          setState(() => page = 'admin');
         }
       },
       child: Scaffold(
