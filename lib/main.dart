@@ -1598,6 +1598,8 @@ Widget _passwordField({
 
         if (page == 'login') {
           setState(() => page = 'welcome');
+        } else if (page == 'forgot') {
+          setState(() => page = 'login');
         }
       },
       child: Scaffold(
