@@ -1170,6 +1170,76 @@ class _AuthScreenState extends State<AuthScreen>
     });
   }
 
+  Future<void> _submitAdmin() async {
+    if (adminUsername.text.trim().isEmpty ||
+        password.text.length < 10) {
+      snack(
+        context,
+        'Enter an admin username and a password of at least 10 characters.',
+      );
+      return;
+    }
+
+    if (!adminExists && password.text != confirmPassword.text) {
+      snack(context, 'The passwords do not match.');
+      return;
+    }
+
+    setState(() => busy = true);
+
+    try {
+      if (!adminExists) {
+        final adminProfilePicture =
+            await LocalStore.instance.createAdmin(
+          adminUsername.text,
+          password.text,
+          selectedAdminProfilePicture,
+        );
+
+        if (!mounted) return;
+
+        widget.onLogin({
+          'id': 'admin',
+          'name': 'KODI Administrator',
+          'role': 'Administrator',
+          'profile_picture': adminProfilePicture,
+        });
+      } else {
+        final ok = await LocalStore.instance.adminLogin(
+          adminUsername.text,
+          password.text,
+        );
+
+        if (!mounted) return;
+
+        if (ok) {
+          final adminProfilePicture =
+              await LocalStore.instance.adminProfilePicture();
+
+          if (!mounted) return;
+
+          widget.onLogin({
+            'id': 'admin',
+            'name': 'KODI Administrator',
+            'role': 'Administrator',
+            'profile_picture': adminProfilePicture,
+          });
+        } else {
+          snack(
+            context,
+            'Administrator username or password is incorrect.',
+          );
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        snack(context, 'Could not access the administrator account.');
+      }
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+  
   Future<void> _pickProfilePicture() async {
     final XFile? image = await profileImagePicker.pickImage(
       source: ImageSource.gallery,
