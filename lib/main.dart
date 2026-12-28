@@ -1156,6 +1156,7 @@ class _AuthScreenState extends State<AuthScreen>
       if (mounted) setState(() => busy = false);
     }
   }
+  
   Future<void> _loadAdmin() async {
     setState(() => adminLoading = true);
 
@@ -1168,7 +1169,7 @@ class _AuthScreenState extends State<AuthScreen>
       adminLoading = false;
     });
   }
-  
+
   Future<void> _pickProfilePicture() async {
     final XFile? image = await profileImagePicker.pickImage(
       source: ImageSource.gallery,
@@ -1178,7 +1179,7 @@ class _AuthScreenState extends State<AuthScreen>
     if (image == null || !mounted) return;
 
     setState(() {
-      selectedProfilePicture = image.path;
+      selectedAdminProfilePicture = image.path;
     });
   }
 
