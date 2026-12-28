@@ -2891,13 +2891,14 @@ subtitle: Text(
   }
 
   Future<void> _addListing() async {
-    final changed = await Navigator.restorablePush(
+    final changed = await Navigator.push<Object?>(
       context,
-      AddListing.restorationRouteBuilder,
-      arguments: {
-        'user': widget.user,
-        'listing': null,
-      },
+      MaterialPageRoute<Object?>(
+        builder: (_) => AddListing(
+          user: Map<String, Object?>.from(widget.user),
+          listing: null,
+        ),
+      ),
     );
 
     if (changed == true && mounted) setState(() {});
