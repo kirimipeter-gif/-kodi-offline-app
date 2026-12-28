@@ -2302,14 +2302,16 @@ class _MainScreenState extends State<MainScreen>
       onPopInvokedWithResult: (didPop, result) {
         if (didPop) return;
 
-        if (_tab.value != 0) {
+        if (_showAddListing.value) {
+          setState(() => _showAddListing.value = false);
+        } else if (_tab.value != 0) {
           setState(() => _tab.value = 0);
         } else {
           widget.onLogout();
         }
       },
       child: Scaffold(
-        appBar: AppBar(
+        appBar: _showAddListing.value ? null : AppBar(
           title: const Text(
             'KODI.',
             style: TextStyle(
@@ -2340,54 +2342,70 @@ class _MainScreenState extends State<MainScreen>
             ),
           ],
         ),
-        body: IndexedStack(
-          index: _tab.value,
-          children: pages,
-        ),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: _tab.value,
-          onDestinationSelected: (v) {
-            if (guest && v == 1) {
-              widget.onLogout();
-              return;
-            }
-            setState(() => _tab.value = v);
-          },
-          destinations: owner
-            ? const [
-                NavigationDestination(
-                  icon: Icon(Icons.home_work_outlined),
-                  label: 'My Listings',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.person_outline),
-                  label: 'Profile',
-                ),
-              ]
-            : guest
-                ? const [
-                    NavigationDestination(
-                      icon: Icon(Icons.search),
-                      label: 'Search',
-                    ),
-                    NavigationDestination(
-                      icon: Icon(Icons.arrow_back),
-                      label: 'Back',
-                    ),
-                  ]
-                : const [
-                    NavigationDestination(
-                      icon: Icon(Icons.search),
-                      label: 'Search',
-                    ),
-                    NavigationDestination(
-                      icon: Icon(Icons.person_outline),
-                      label: 'Profile',
-                    ),
-                  ],
+        body: _showAddListing.value
+            ? AddListing(
+                user: Map<String, Object?>.from(widget.user),
+                onClose: () {
+                  setState(() {
+                    _showAddListing.value = false;
+                  });
+                },
+                onSaved: () {
+                  setState(() {
+                    _showAddListing.value = false;
+                  });
+                },
+              )
+            : IndexedStack(
+                index: _tab.value,
+                children: pages,
+              ),
+        bottomNavigationBar: _showAddListing.value
+            ? null
+            : NavigationBar(
+                selectedIndex: _tab.value,
+                onDestinationSelected: (v) {
+                  if (guest && v == 1) {
+                    widget.onLogout();
+                    return;
+                  }
+                  setState(() => _tab.value = v);
+                },
+                destinations: owner
+                    ? const [
+                        NavigationDestination(
+                          icon: Icon(Icons.home_work_outlined),
+                          label: 'My Listings',
+                        ),
+                        NavigationDestination(
+                          icon: Icon(Icons.person_outline),
+                          label: 'Profile',
+                        ),
+                      ]
+                    : guest
+                        ? const [
+                            NavigationDestination(
+                              icon: Icon(Icons.search),
+                              label: 'Search',
+                            ),
+                            NavigationDestination(
+                              icon: Icon(Icons.arrow_back),
+                              label: 'Back',
+                            ),
+                          ]
+                        : const [
+                            NavigationDestination(
+                              icon: Icon(Icons.search),
+                              label: 'Search',
+                            ),
+                            NavigationDestination(
+                              icon: Icon(Icons.person_outline),
+                              label: 'Profile',
+                            ),
+                          ],
+              ),
       ),
-    ),
-  );
+    );
   }
 
   Widget _browsePage() => Column(
@@ -2893,17 +2911,10 @@ subtitle: Text(
     );
   }
 
-  Future<void> _addListing() async {
-    final changed = await Navigator.restorablePush<Object?>(
-      context,
-      AddListing.restorationRouteBuilder,
-      arguments: {
-        'user': widget.user,
-        'listing': null,
-      },
-    );
-
-    if (changed == true && mounted) setState(() {});
+  void _addListing() {
+    setState(() {
+      _showAddListing.value = true;
+    });
   }
 }
 
@@ -2966,13 +2977,17 @@ class AddListing extends StatefulWidget {
 
   final Map<String, Object?> user;
   final Map<String, Object?>? listing;
+  final VoidCallback? onClose;
+  final VoidCallback? onSaved;
 
   const AddListing({
     super.key,
     required this.user,
     this.listing,
+    this.onClose,
+    this.onSaved,
   });
-
+  
   @pragma('vm:entry-point')
   static Route<Object?> restorationRouteBuilder(
     BuildContext context,
@@ -3350,7 +3365,13 @@ final amount = int.tryParse(rent.text.replaceAll(',', ''));
       if (existing == null) {
         AddListing.drafts.remove(_draftKey);
       }
-      if (mounted) Navigator.pop(context, true);
+      if (mounted) {
+        if (widget.onSaved != null) {
+          widget.onSaved!();
+        } else {
+          Navigator.pop(context, true);
+        }
+      }
     } catch (e) {
       if (mounted) {
         snack(context, 'Could not submit property. Please try again.');
@@ -3365,6 +3386,12 @@ final amount = int.tryParse(rent.text.replaceAll(',', ''));
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(
+          leading: widget.onClose == null
+              ? null
+              : IconButton(
+                  onPressed: widget.onClose,
+                  icon: const Icon(Icons.arrow_back),
+                ),
           title: Text(
             widget.listing == null ? 'Add property' : 'Edit Listing',
           ),
