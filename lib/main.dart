@@ -1033,8 +1033,16 @@ class AuthScreen extends StatefulWidget {
   State<AuthScreen> createState() => _AuthScreenState();
 }
 
-class _AuthScreenState extends State<AuthScreen> {
-  String page = 'welcome';
+class _AuthScreenState extends State<AuthScreen>
+    with RestorationMixin {
+  final _restorablePage = RestorableString('welcome');
+  final _restorableEmail = RestorableTextEditingController();
+
+  String get page => _restorablePage.value;
+  set page(String value) => _restorablePage.value = value;
+
+  TextEditingController get email => _restorableEmail.value;
+
   String role = 'Customer';
   bool busy = false;
   bool showLoginPassword = false;
@@ -1046,17 +1054,29 @@ class _AuthScreenState extends State<AuthScreen> {
 
   final name = TextEditingController();
   final phone = TextEditingController();
-  final email = TextEditingController();
   final password = TextEditingController();
   final confirmPassword = TextEditingController();
+
+  @override
+  String? get restorationId => 'auth_screen';
+
+  @override
+  void restoreState(
+    RestorationBucket? oldBucket,
+    bool initialRestore,
+  ) {
+    registerForRestoration(_restorablePage, 'auth_page');
+    registerForRestoration(_restorableEmail, 'auth_email');
+  }
 
   @override
   void dispose() {
     name.dispose();
     phone.dispose();
-    email.dispose();
     password.dispose();
     confirmPassword.dispose();
+    _restorablePage.dispose();
+    _restorableEmail.dispose();
     super.dispose();
   }
 
