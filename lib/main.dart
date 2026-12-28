@@ -1156,7 +1156,7 @@ class _AuthScreenState extends State<AuthScreen>
       if (mounted) setState(() => busy = false);
     }
   }
-  
+
   Future<void> _loadAdmin() async {
     setState(() => adminLoading = true);
 
@@ -1652,6 +1652,8 @@ Widget _passwordField({
         } else if (page == 'forgot') {
           setState(() => page = 'login');
         } else if (page == 'register') {
+          setState(() => page = 'welcome');
+        } else if (page == 'admin') {
           setState(() => page = 'welcome');
         }
       },
