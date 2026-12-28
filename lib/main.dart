@@ -1043,17 +1043,30 @@ class _AuthScreenState extends State<AuthScreen>
 
   TextEditingController get email => _restorableEmail.value;
 
-  String role = 'Customer';
   bool busy = false;
   bool showLoginPassword = false;
   bool showCreatePassword = false;
   bool showConfirmPassword = false;
 
-  String? selectedProfilePicture;
+  final _restorableName = RestorableTextEditingController();
+  final _restorablePhone = RestorableTextEditingController();
+  final _restorableRole = RestorableString('Customer');
+  final _restorableProfilePicture = RestorableString('');
+
+  TextEditingController get name => _restorableName.value;
+  TextEditingController get phone => _restorablePhone.value;
+  String get role => _restorableRole.value;
+  set role(String value) => _restorableRole.value = value;
+
+  String? get selectedProfilePicture =>
+      _restorableProfilePicture.value.isEmpty
+          ? null
+          : _restorableProfilePicture.value;
+  set selectedProfilePicture(String? value) =>
+      _restorableProfilePicture.value = value ?? '';
+
   final ImagePicker profileImagePicker = ImagePicker();
 
-  final name = TextEditingController();
-  final phone = TextEditingController();
   final password = TextEditingController();
   final confirmPassword = TextEditingController();
 
@@ -1067,16 +1080,25 @@ class _AuthScreenState extends State<AuthScreen>
   ) {
     registerForRestoration(_restorablePage, 'auth_page');
     registerForRestoration(_restorableEmail, 'auth_email');
+    registerForRestoration(_restorableName, 'auth_name');
+    registerForRestoration(_restorablePhone, 'auth_phone');
+    registerForRestoration(_restorableRole, 'auth_role');
+    registerForRestoration(
+      _restorableProfilePicture,
+      'auth_profile_picture',
+    );
   }
 
   @override
   void dispose() {
-    name.dispose();
-    phone.dispose();
     password.dispose();
     confirmPassword.dispose();
     _restorablePage.dispose();
     _restorableEmail.dispose();
+    _restorableName.dispose();
+    _restorablePhone.dispose();
+    _restorableRole.dispose();
+    _restorableProfilePicture.dispose();
     super.dispose();
   }
 
