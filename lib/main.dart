@@ -1600,6 +1600,8 @@ Widget _passwordField({
           setState(() => page = 'welcome');
         } else if (page == 'forgot') {
           setState(() => page = 'login');
+        } else if (page == 'register') {
+          setState(() => page = 'welcome');
         }
       },
       child: Scaffold(
