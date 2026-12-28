@@ -1047,12 +1047,27 @@ class _AuthScreenState extends State<AuthScreen>
   bool showLoginPassword = false;
   bool showCreatePassword = false;
   bool showConfirmPassword = false;
+  bool adminExists = false;
+  bool adminLoading = true;
+  bool showAdminPassword = false;
+  bool showAdminConfirmPassword = false;
 
   final _restorableName = RestorableTextEditingController();
   final _restorablePhone = RestorableTextEditingController();
   final _restorableRole = RestorableString('Customer');
   final _restorableProfilePicture = RestorableString('');
+  final _restorableAdminUsername = RestorableTextEditingController();
+  final _restorableAdminProfilePicture = RestorableString('');
 
+  TextEditingController get adminUsername =>
+      _restorableAdminUsername.value;
+
+  String? get selectedAdminProfilePicture =>
+      _restorableAdminProfilePicture.value.isEmpty
+          ? null
+          : _restorableAdminProfilePicture.value;
+  set selectedAdminProfilePicture(String? value) =>
+      _restorableAdminProfilePicture.value = value ?? '';
   TextEditingController get name => _restorableName.value;
   TextEditingController get phone => _restorablePhone.value;
   String get role => _restorableRole.value;
@@ -1087,6 +1102,14 @@ class _AuthScreenState extends State<AuthScreen>
       _restorableProfilePicture,
       'auth_profile_picture',
     );
+    registerForRestoration(
+      _restorableAdminUsername,
+      'auth_admin_username',
+    );
+    registerForRestoration(
+      _restorableAdminProfilePicture,
+      'auth_admin_profile_picture',
+    );
   }
 
   @override
@@ -1099,6 +1122,8 @@ class _AuthScreenState extends State<AuthScreen>
     _restorablePhone.dispose();
     _restorableRole.dispose();
     _restorableProfilePicture.dispose();
+    _restorableAdminUsername.dispose();
+    _restorableAdminProfilePicture.dispose();
     super.dispose();
   }
 
@@ -1131,7 +1156,19 @@ class _AuthScreenState extends State<AuthScreen>
       if (mounted) setState(() => busy = false);
     }
   }
+  Future<void> _loadAdmin() async {
+    setState(() => adminLoading = true);
 
+    final exists = await LocalStore.instance.adminExists();
+
+    if (!mounted) return;
+
+    setState(() {
+      adminExists = exists;
+      adminLoading = false;
+    });
+  }
+  
   Future<void> _pickProfilePicture() async {
     final XFile? image = await profileImagePicker.pickImage(
       source: ImageSource.gallery,
@@ -1220,18 +1257,9 @@ class _AuthScreenState extends State<AuthScreen>
     }
   }
 
-
   Future<void> _openAdmin() async {
-    final result = await Navigator.push<Map<String, Object?>>(
-      context,
-      MaterialPageRoute(
-        builder: (_) => const AdminAccessScreen(),
-      ),
-    );
-
-    if (!mounted) return;
-
-    if (result != null) widget.onLogin(result);
+    setState(() => page = 'admin');
+    await _loadAdmin();
   }
 
   Widget _logo() {
