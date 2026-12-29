@@ -1172,6 +1172,7 @@ class _AuthScreenState extends State<AuthScreen>
     setState(() => busy = true);
 
     try {
+      await LocalStore.instance.ready;
       final u = await LocalStore.instance.login(
         email.text.trim(),
         password.text,
@@ -1239,6 +1240,8 @@ class _AuthScreenState extends State<AuthScreen>
     setState(() => busy = true);
 
     try {
+      await LocalStore.instance.ready;
+
       if (!adminExists) {
         final adminProfilePicture =
             await LocalStore.instance.createAdmin(
@@ -1356,6 +1359,7 @@ class _AuthScreenState extends State<AuthScreen>
     setState(() => busy = true);
 
     try {
+      await LocalStore.instance.ready;
       await LocalStore.instance.register(
         name.text.trim(),
         phoneValue,
