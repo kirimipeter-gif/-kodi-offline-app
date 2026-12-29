@@ -1998,7 +1998,7 @@ class _AuthScreenState extends State<AuthScreen>
       },
       child: Scaffold(
         body: SafeArea(
-          child: page == 'admin' && adminLoading
+          child: busy || (page == 'admin' && adminLoading)
               ? const KodiLoadingView()
               : Center(
                   child: SingleChildScrollView(
