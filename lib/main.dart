@@ -980,6 +980,10 @@ class _SessionRootState extends State<_SessionRoot>
       user = safeSession;
       _savedSession.value =
           safeSession == null ? '' : jsonEncode(safeSession);
+
+      if (safeSession == null) {
+        _authPage.value = 'welcome';
+      }
     });
   }
 
