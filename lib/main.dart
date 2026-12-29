@@ -2316,7 +2316,7 @@ class _AdminScreenState extends State<AdminScreen>
       future: LocalStore.instance.listings(allStatuses: true),
       builder: (context, snapshot) {
         if (!snapshot.hasData) {
-          return const Center(child: CircularProgressIndicator());
+          return const KodiLoadingView();
         }
 
         final rows = snapshot.data!;
