@@ -2012,6 +2012,10 @@ class _AuthScreenState extends State<AuthScreen>
                   ),
                 ),
         ),
+      ),
+    );
+  }
+}
 
 class AdminAccessScreen extends StatefulWidget {
   const AdminAccessScreen({super.key});
