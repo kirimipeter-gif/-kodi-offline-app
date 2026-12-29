@@ -1252,7 +1252,20 @@ class _AuthScreenState extends State<AuthScreen>
       selectedAdminProfilePicture = image.path;
     });
   }
+  
+  Future<void> _pickCreateAccountProfilePicture() async {
+    final XFile? image = await profileImagePicker.pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 85,
+    );
 
+    if (image == null || !mounted) return;
+
+    setState(() {
+      selectedProfilePicture = image.path;
+    });
+  }
+  
   Future<void> _createAccount() async {
     final emailValue = email.text.trim();
     final phoneValue = phone.text.trim();
@@ -1567,7 +1580,7 @@ class _AuthScreenState extends State<AuthScreen>
                     : null,
               ),
               TextButton.icon(
-                onPressed: _pickProfilePicture,
+                onPressed: _pickCreateAccountProfilePicture,
                 icon: const Icon(Icons.photo_library),
                 label: const Text('Upload Profile Picture (Optional)'),
               ),
