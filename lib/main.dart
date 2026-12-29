@@ -3882,9 +3882,7 @@ Widget build(BuildContext context) => saving
             widget.listing == null ? 'Add property' : 'Edit Listing',
           ),
         ),
-body: saving
-    ? const KodiLoadingView()
-    : ListView(
+        body: ListView(
           restorationId: 'listing_scroll_position',
           padding: EdgeInsets.fromLTRB(
             16,
