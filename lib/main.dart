@@ -917,6 +917,40 @@ class _KodiAppState extends State<KodiApp> {
       );
 }
 
+class KodiLoadingView extends StatelessWidget {
+  const KodiLoadingView({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: const Color(0xFFFFFBF7),
+      width: double.infinity,
+      height: double.infinity,
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Image.asset(
+              'assets/kodi_logo.png',
+              height: 130,
+              fit: BoxFit.contain,
+            ),
+            const SizedBox(height: 24),
+            const SizedBox(
+              width: 30,
+              height: 30,
+              child: CircularProgressIndicator(
+                color: orange,
+                strokeWidth: 3,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _SessionRoot extends StatefulWidget {
   const _SessionRoot();
 
