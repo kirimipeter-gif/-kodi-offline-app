@@ -3866,7 +3866,11 @@ final amount = int.tryParse(rent.text.replaceAll(',', ''));
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+Widget build(BuildContext context) => saving
+      ? const Scaffold(
+          body: KodiLoadingView(),
+        )
+      : Scaffold(
         appBar: AppBar(
           leading: widget.onClose == null
               ? null
