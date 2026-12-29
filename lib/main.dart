@@ -1046,11 +1046,7 @@ class _SessionRootState extends State<_SessionRoot>
       future: LocalStore.instance.ready,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return const Scaffold(
-            body: Center(
-              child: CircularProgressIndicator(),
-            ),
-          );
+          return const KodiLoadingView();
         }
 
         if (snapshot.hasError) {
