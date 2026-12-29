@@ -2459,7 +2459,7 @@ class _AdminScreenState extends State<AdminScreen>
       future: LocalStore.instance.dailyRate(),
       builder: (context, snapshot) {
         if (!snapshot.hasData) {
-          return const Center(child: CircularProgressIndicator());
+          return const KodiLoadingView();
         }
 
         final rate = snapshot.data!;
