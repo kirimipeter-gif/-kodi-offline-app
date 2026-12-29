@@ -2212,8 +2212,29 @@ class AdminScreen extends StatefulWidget {
   State<AdminScreen> createState() => _AdminScreenState();
 }
 
-class _AdminScreenState extends State<AdminScreen> {
-  int tab = 0;
+class _AdminScreenState extends State<AdminScreen>
+    with RestorationMixin {
+  final RestorableInt _tab = RestorableInt(0);
+
+  int get tab => _tab.value;
+  set tab(int value) => _tab.value = value;
+
+  @override
+  String? get restorationId => 'admin_screen';
+
+  @override
+  void restoreState(
+    RestorationBucket? oldBucket,
+    bool initialRestore,
+  ) {
+    registerForRestoration(_tab, 'admin_selected_tab');
+  }
+
+  @override
+  void dispose() {
+    _tab.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
