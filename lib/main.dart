@@ -1998,22 +1998,20 @@ class _AuthScreenState extends State<AuthScreen>
       },
       child: Scaffold(
         body: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              keyboardDismissBehavior:
-                  ScrollViewKeyboardDismissBehavior.onDrag,
-              padding: const EdgeInsets.all(24),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 440),
-                child: content,
-              ),
-            ),
-          ),
+          child: page == 'admin' && adminLoading
+              ? const KodiLoadingView()
+              : Center(
+                  child: SingleChildScrollView(
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
+                    padding: const EdgeInsets.all(24),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 440),
+                      child: content,
+                    ),
+                  ),
+                ),
         ),
-      ),
-    );
-  }
-}
 
 class AdminAccessScreen extends StatefulWidget {
   const AdminAccessScreen({super.key});
