@@ -999,6 +999,7 @@ class _SessionRootState extends State<_SessionRoot>
       return AuthScreen(
         onLogin: _setUser,
         onBrowseGuest: _browseAsGuest,
+        authPage: _authPage,
       );
     }
 
@@ -1024,11 +1025,13 @@ class _SessionRootState extends State<_SessionRoot>
 class AuthScreen extends StatefulWidget {
   final ValueChanged<Map<String, Object?>> onLogin;
   final VoidCallback onBrowseGuest;
+  final RestorableString authPage;
 
   const AuthScreen({
     super.key,
     required this.onLogin,
     required this.onBrowseGuest,
+    required this.authPage,
   });
 
   @override
@@ -1037,11 +1040,10 @@ class AuthScreen extends StatefulWidget {
 
 class _AuthScreenState extends State<AuthScreen>
     with RestorationMixin {
-  final _restorablePage = RestorableString('welcome');
   final _restorableEmail = RestorableTextEditingController();
 
-  String get page => _restorablePage.value;
-  set page(String value) => _restorablePage.value = value;
+  String get page => widget.authPage.value;
+  set page(String value) => widget.authPage.value = value;
 
   TextEditingController get email => _restorableEmail.value;
 
@@ -1095,7 +1097,6 @@ class _AuthScreenState extends State<AuthScreen>
     RestorationBucket? oldBucket,
     bool initialRestore,
   ) {
-    registerForRestoration(_restorablePage, 'auth_page');
     registerForRestoration(_restorableEmail, 'auth_email');
     registerForRestoration(_restorableName, 'auth_name');
     registerForRestoration(_restorablePhone, 'auth_phone');
@@ -1118,7 +1119,6 @@ class _AuthScreenState extends State<AuthScreen>
   void dispose() {
     password.dispose();
     confirmPassword.dispose();
-    _restorablePage.dispose();
     _restorableEmail.dispose();
     _restorableName.dispose();
     _restorablePhone.dispose();
