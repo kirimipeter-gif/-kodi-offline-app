@@ -3085,9 +3085,7 @@ class _MainScreenState extends State<MainScreen>
               ),
               builder: (c, s) {
                 if (!s.hasData) {
-                  return const Center(
-                    child: CircularProgressIndicator(),
-                  );
+                  return const KodiLoadingView();
                 }
 
                 final rows = s.data!;
