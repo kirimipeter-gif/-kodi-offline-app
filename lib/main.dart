@@ -1117,6 +1117,14 @@ class _AuthScreenState extends State<AuthScreen>
       _restorableAdminProfilePicture,
       'auth_admin_profile_picture',
     );
+
+    if (page == 'admin') {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && page == 'admin') {
+          _loadAdmin();
+        }
+      });
+    }
   }
 
   @override
