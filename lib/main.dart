@@ -3878,7 +3878,9 @@ final amount = int.tryParse(rent.text.replaceAll(',', ''));
             widget.listing == null ? 'Add property' : 'Edit Listing',
           ),
         ),
-        body: ListView(
+body: saving
+    ? const KodiLoadingView()
+    : ListView(
           restorationId: 'listing_scroll_position',
           padding: EdgeInsets.fromLTRB(
             16,
