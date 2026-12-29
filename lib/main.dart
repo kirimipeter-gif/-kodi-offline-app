@@ -926,6 +926,7 @@ class _SessionRoot extends StatefulWidget {
 class _SessionRootState extends State<_SessionRoot>
     with RestorationMixin {
   final RestorableString _savedSession = RestorableString('');
+  final RestorableString _authPage = RestorableString('welcome');
   Map<String, Object?>? user;
 
   @override
@@ -937,6 +938,7 @@ class _SessionRootState extends State<_SessionRoot>
     bool initialRestore,
   ) {
     registerForRestoration(_savedSession, 'active_user_session');
+    registerForRestoration(_authPage, 'auth_page');
 
     final saved = _savedSession.value;
 
