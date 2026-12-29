@@ -93,9 +93,8 @@ const categories = [
   '047 - Nairobi',
 ];
 
-void main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  await LocalStore.instance.open();
   runApp(const KodiApp());
 }
 
@@ -185,7 +184,9 @@ class LocalStore {
   static final instance = LocalStore._();
 
   late Database db;
+  Future<void>? _ready;
 
+  Future<void> get ready => _ready ??= open();
   static const maxPhotos = 6;
   static const maxDescriptionWords = 250;
   static const maxListingDays = 30;
@@ -1007,14 +1008,35 @@ class _SessionRootState extends State<_SessionRoot>
       );
     }
 
-    if (user!['role'] == 'Administrator') {
-      return AdminScreen(onLogout: () => _setUser(null));
-    }
+    return FutureBuilder<void>(
+      future: LocalStore.instance.ready,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const Scaffold(
+            body: Center(
+              child: CircularProgressIndicator(),
+            ),
+          );
+        }
 
-    return MainScreen(
-      user: user!,
-      onLogout: () => _setUser(null),
-      onSwitch: _setUser,
+        if (snapshot.hasError) {
+          return const Scaffold(
+            body: Center(
+              child: Text('Could not load KODI. Please restart the app.'),
+            ),
+          );
+        }
+
+        if (user!['role'] == 'Administrator') {
+          return AdminScreen(onLogout: () => _setUser(null));
+        }
+
+        return MainScreen(
+          user: user!,
+          onLogout: () => _setUser(null),
+          onSwitch: _setUser,
+        );
+      },
     );
   }
 
@@ -1172,16 +1194,31 @@ class _AuthScreenState extends State<AuthScreen>
   }
 
   Future<void> _loadAdmin() async {
-    setState(() => adminLoading = true);
-
-    final exists = await LocalStore.instance.adminExists();
-
     if (!mounted) return;
 
-    setState(() {
-      adminExists = exists;
-      adminLoading = false;
-    });
+    setState(() => adminLoading = true);
+
+    try {
+      await LocalStore.instance.ready;
+      final exists = await LocalStore.instance.adminExists();
+
+      if (!mounted) return;
+
+      setState(() {
+        adminExists = exists;
+        adminLoading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() => adminLoading = false);
+      snack(context, 'Could not load the administrator account.');
+    }
+  }
+
+  void _returnToAdmin() {
+    setState(() => page = 'admin');
+    _loadAdmin();
   }
 
   Future<void> _submitAdmin() async {
@@ -1767,7 +1804,7 @@ class _AuthScreenState extends State<AuthScreen>
             backgroundColor: orange,
             padding: const EdgeInsets.all(16),
           ),
-          onPressed: () => setState(() => page = 'admin'),
+          onPressed: _returnToAdmin,
           child: const Text('Back to Administrator Login'),
         ),
       ],
@@ -1922,7 +1959,7 @@ class _AuthScreenState extends State<AuthScreen>
         } else if (page == 'admin') {
           setState(() => page = 'welcome');
         } else if (page == 'admin_forgot') {
-          setState(() => page = 'admin');
+          _returnToAdmin();
         }
       },
       child: Scaffold(
