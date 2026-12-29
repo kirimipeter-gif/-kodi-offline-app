@@ -1016,10 +1016,10 @@ class _SessionRootState extends State<_SessionRoot>
   @override
   void dispose() {
     _savedSession.dispose();
+    _authPage.dispose();
     super.dispose();
   }
 }
-
 
 class AuthScreen extends StatefulWidget {
   final ValueChanged<Map<String, Object?>> onLogin;
