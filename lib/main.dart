@@ -2148,7 +2148,15 @@ class _AdminScreenState extends State<AdminScreen> {
   int tab = 0;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) {
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
+
+        widget.onLogout();
+      },
+      child: Scaffold(
         appBar: AppBar(
           title: const Text(
             'KODI. Admin',
@@ -2160,7 +2168,8 @@ class _AdminScreenState extends State<AdminScreen> {
           actions: [
             IconButton(
               tooltip: 'Lock administrator',
-onPressed: () => confirmLogout(context, widget.onLogout),              icon: const Icon(Icons.lock),
+              onPressed: () => confirmLogout(context, widget.onLogout),
+              icon: const Icon(Icons.lock),
             ),
           ],
         ),
@@ -2179,8 +2188,10 @@ onPressed: () => confirmLogout(context, widget.onLogout),              icon: con
             ),
           ],
         ),
-      );
-
+      ),
+    );
+  }
+  
   Widget _moderationPage() {
     return FutureBuilder<List<Map<String, Object?>>>(
       future: LocalStore.instance.listings(allStatuses: true),
