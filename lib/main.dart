@@ -2373,9 +2373,37 @@ class _AdminScreenState extends State<AdminScreen>
                             ),
                           TextButton(
                             onPressed: () async {
+                              final confirm = await showDialog<bool>(
+                                context: context,
+                                builder: (dialogContext) => AlertDialog(
+                                  title: const Text('Remove listing?'),
+                                  content: const Text(
+                                    'Are you sure you want to permanently remove this listing? '
+                                    'This action cannot be undone.',
+                                  ),
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () =>
+                                          Navigator.pop(dialogContext, false),
+                                      child: const Text('Cancel'),
+                                    ),
+                                    TextButton(
+                                      onPressed: () =>
+                                          Navigator.pop(dialogContext, true),
+                                      child: const Text('Remove'),
+                                    ),
+                                  ],
+                                ),
+                              );
+
+                              if (!mounted) return;
+                              if (confirm != true) return;
+
                               await LocalStore.instance.deleteListing(
                                 r['id'] as String,
                               );
+
+                              if (!mounted) return;
                               setState(() {});
                             },
                             child: const Text(
@@ -2385,7 +2413,7 @@ class _AdminScreenState extends State<AdminScreen>
                           ),
                         ],
                       ),
-                    ],
+                    ),
                   ),
                 ),
               ),
