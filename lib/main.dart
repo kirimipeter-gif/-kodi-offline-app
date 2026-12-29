@@ -3422,9 +3422,7 @@ class MyLikesPage extends StatelessWidget {
         future: LocalStore.instance.likedListings(customerId),
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
+            return const KodiLoadingView();
           }
 
           if (snapshot.hasError) {
