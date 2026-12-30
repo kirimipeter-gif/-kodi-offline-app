@@ -3263,6 +3263,44 @@ class _AdminReportScreenState extends State<AdminReportScreen> {
 
     return allRecords;
   }
+
+  List<MapEntry<String, String>> _platformOverviewRows(
+    Map<String, Object?> overview,
+  ) {
+    final rows = <MapEntry<String, String>>[
+      MapEntry(
+        'Customer Accounts',
+        overview['customerAccounts'].toString(),
+      ),
+      MapEntry(
+        'Owner Accounts',
+        overview['ownerAccounts'].toString(),
+      ),
+      MapEntry(
+        'Property Listings',
+        overview['propertyListings'].toString(),
+      ),
+      MapEntry(
+        'Daily Listing Rate',
+        'KSh ${overview['dailyListingRate']}',
+      ),
+    ];
+
+    final statuses =
+        overview['listingStatuses'] as List? ?? [];
+
+    for (final item in statuses) {
+      final status = item as Map;
+      rows.add(
+        MapEntry(
+          'Listings — ${status['status'] ?? 'Other'}',
+          (status['total'] ?? 0).toString(),
+        ),
+      );
+    }
+
+    return rows;
+  }
   
   Future<pw.Document> _createReportPdf() async {
     final reportRecords = await _loadAllReportRecordsForPdf();
