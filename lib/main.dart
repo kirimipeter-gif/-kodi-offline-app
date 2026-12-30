@@ -1055,7 +1055,7 @@ Future<Map<String, Object?>?> login(
       where: clauses.isEmpty ? null : clauses.join(' AND '),
       whereArgs: args.isEmpty ? null : args,
       orderBy: orderBy,
-      limit: limit.clamp(1, 32),
+      limit: limit.clamp(1, 32).toInt(),
       offset: offset < 0 ? 0 : offset,
     );
   }
