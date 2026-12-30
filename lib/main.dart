@@ -3328,6 +3328,7 @@ class _AdminReportScreenState extends State<AdminReportScreen> {
           const SizedBox(height: 16),
           TextField(
             controller: _searchController,
+            onSubmitted: (_) => _loadReportRecords(),
             decoration: InputDecoration(
               labelText: 'Search report',
               border: const OutlineInputBorder(),
@@ -3336,6 +3337,7 @@ class _AdminReportScreenState extends State<AdminReportScreen> {
                 icon: const Icon(Icons.clear),
                 onPressed: () {
                   _searchController.clear();
+                  _loadReportRecords();
                 },
               ),
             ),
