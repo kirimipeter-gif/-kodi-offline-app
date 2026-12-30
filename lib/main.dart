@@ -3351,6 +3351,114 @@ class _AdminChangePasswordScreenState
   }
 }
 
+
+class AdminAccountInformationScreen extends StatefulWidget {
+  const AdminAccountInformationScreen({super.key});
+
+  @override
+  State<AdminAccountInformationScreen> createState() =>
+      _AdminAccountInformationScreenState();
+}
+
+class _AdminAccountInformationScreenState
+    extends State<AdminAccountInformationScreen> {
+  Map<String, Object?>? account;
+  bool loading = true;
+  bool loadFailed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadAccountInformation();
+  }
+
+  Future<void> _loadAccountInformation() async {
+    try {
+      final result =
+          await LocalStore.instance.adminAccountInformation();
+
+      if (!mounted) return;
+
+      setState(() {
+        account = result;
+        loading = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+
+      setState(() {
+        loadFailed = true;
+        loading = false;
+      });
+    }
+  }
+
+  String _value(String key) {
+    final value = account?[key]?.toString().trim() ?? '';
+    return value.isEmpty ? 'Not provided' : value;
+  }
+
+  String _creationDate() {
+    final rawDate = account?['created_at']?.toString();
+    final date = DateTime.tryParse(rawDate ?? '');
+
+    if (date == null) return 'Not available';
+
+    final localDate = date.toLocal();
+
+    return '${localDate.day.toString().padLeft(2, '0')}/'
+        '${localDate.month.toString().padLeft(2, '0')}/'
+        '${localDate.year}';
+  }
+
+  Widget _informationTile(String label, String value) {
+    return Card(
+      child: ListTile(
+        title: Text(label),
+        subtitle: Text(value),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Account Information'),
+      ),
+      body: loading
+          ? const KodiLoadingView()
+          : loadFailed
+              ? const Center(
+                  child: Text(
+                    'Could not load administrator account information.',
+                  ),
+                )
+              : ListView(
+                  padding: const EdgeInsets.all(12),
+                  children: [
+                    _informationTile(
+                      'Administrator Username',
+                      _value('username'),
+                    ),
+                    _informationTile(
+                      'Phone Number',
+                      _value('phone'),
+                    ),
+                    _informationTile(
+                      'Email Address',
+                      _value('email'),
+                    ),
+                    _informationTile(
+                      'Account Creation Date',
+                      _creationDate(),
+                    ),
+                  ],
+                ),
+    );
+  }
+}
+
 class MainScreen extends StatefulWidget {
   final Map<String, Object?> user;
   final VoidCallback onLogout;
