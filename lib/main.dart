@@ -967,6 +967,99 @@ Future<Map<String, Object?>?> login(
     );
   }
 
+  Future<List<Map<String, Object?>>> adminReportRecords({
+    required String reportTitle,
+    required DateTime start,
+    required DateTime end,
+    String search = '',
+    int limit = 32,
+    int offset = 0,
+  }) async {
+    final startDate =
+        DateTime(start.year, start.month, start.day);
+    final endDate =
+        DateTime(end.year, end.month, end.day)
+            .add(const Duration(days: 1));
+
+    final clauses = <String>[];
+    final args = <Object?>[];
+    final q = '%${search.trim()}%';
+
+    String table;
+    String orderBy = 'created_at DESC';
+
+    switch (reportTitle) {
+      case 'Property Listings Report':
+        table = 'listings';
+        clauses.add('created_at >= ? AND created_at < ?');
+        args.addAll([
+          startDate.toIso8601String(),
+          endDate.toIso8601String(),
+        ]);
+        if (search.trim().isNotEmpty) {
+          clauses.add(
+            '(title LIKE ? OR town LIKE ? OR county LIKE ?)',
+          );
+          args.addAll([q, q, q]);
+        }
+        break;
+
+      case 'Customer Accounts Report':
+      case 'Owner Accounts Report':
+        table = 'accounts';
+        clauses.add('lower(role) = ?');
+        args.add(
+          reportTitle == 'Customer Accounts Report'
+              ? 'customer'
+              : 'owner',
+        );
+        clauses.add('created_at >= ? AND created_at < ?');
+        args.addAll([
+          startDate.toIso8601String(),
+          endDate.toIso8601String(),
+        ]);
+        if (search.trim().isNotEmpty) {
+          clauses.add(
+            '(name LIKE ? OR phone LIKE ? OR email LIKE ?)',
+          );
+          args.addAll([q, q, q]);
+        }
+        break;
+
+      case 'Listing Expiry Report':
+        table = 'listings';
+        clauses.add('expires_at IS NOT NULL');
+        clauses.add('expires_at >= ? AND expires_at < ?');
+        args.addAll([
+          startDate.toIso8601String(),
+          endDate.toIso8601String(),
+        ]);
+        if (search.trim().isNotEmpty) {
+          clauses.add('(title LIKE ? OR town LIKE ?)');
+          args.addAll([q, q]);
+        }
+        orderBy = 'expires_at DESC';
+        break;
+
+      case 'Promotions Report':
+        table = 'promo_campaign';
+        orderBy = 'starts_at DESC';
+        break;
+
+      default:
+        return [];
+    }
+
+    return db.query(
+      table,
+      where: clauses.isEmpty ? null : clauses.join(' AND '),
+      whereArgs: args.isEmpty ? null : args,
+      orderBy: orderBy,
+      limit: limit.clamp(1, 32),
+      offset: offset < 0 ? 0 : offset,
+    );
+  }
+  
   Future<void> saveListing(Map<String, Object?> row) async {
     await db.insert(
       'listings',
