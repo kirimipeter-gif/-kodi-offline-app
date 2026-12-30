@@ -726,7 +726,36 @@ Future<Map<String, Object?>?> login(
 
     return rows.first['profile_picture'] as String?;
   }
+  
+  Future<Map<String, Object?>?> adminProfile() async {
+    final rows = await db.query(
+      'admin_credentials',
+      columns: ['name', 'phone', 'email'],
+      where: 'id=?',
+      whereArgs: [1],
+      limit: 1,
+    );
 
+    return rows.isEmpty ? null : rows.first;
+  }
+
+  Future<void> updateAdminProfile({
+    required String name,
+    required String phone,
+    required String email,
+  }) async {
+    await db.update(
+      'admin_credentials',
+      {
+        'name': name.trim(),
+        'phone': phone.trim(),
+        'email': email.trim(),
+      },
+      where: 'id=?',
+      whereArgs: [1],
+    );
+  }
+  
   Future<Map<String, Object?>?> promo() async {
     final r = await db.query(
       'promo_campaign',
