@@ -3171,6 +3171,51 @@ class _AdminReportScreenState extends State<AdminReportScreen> {
           pw.Text('Reporting period: $_periodText'),
           pw.Divider(),
           pw.SizedBox(height: 12),
+          if (_records.isEmpty)
+            pw.Text('No records found for this reporting period.')
+          else
+            ..._records.map((record) {
+              final recordTitle =
+                  record['title']?.toString() ??
+                  record['name']?.toString() ??
+                  'Record';
+
+              final details = [
+                record['category'],
+                record['county'],
+                record['town'],
+                record['phone'],
+                record['email'],
+                record['status'],
+                record['expires_at'],
+                record['created_at'],
+              ]
+                  .where((value) =>
+                      value != null &&
+                      value.toString().isNotEmpty)
+                  .map((value) => value.toString())
+                  .join(' • ');
+
+              return pw.Column(
+                crossAxisAlignment:
+                    pw.CrossAxisAlignment.start,
+                children: [
+                  pw.Text(
+                    recordTitle,
+                    style: pw.TextStyle(
+                      fontWeight: pw.FontWeight.bold,
+                    ),
+                  ),
+                  pw.SizedBox(height: 4),
+                  pw.Text(
+                    details.isEmpty
+                        ? 'No additional details'
+                        : details,
+                  ),
+                  pw.Divider(),
+                ],
+              );
+            }),
         ],
       ),
     );
