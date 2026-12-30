@@ -36,6 +36,79 @@ jobs:
       - name: Generate KODI launcher icon
         run: dart run flutter_launcher_icons
 
+      - name: Configure KODI light launch screen
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          res = Path("android/app/src/main/res")
+          cream = "#FFFFFBF7"
+
+          def set_item(path, style_name, item_name, value):
+              path.parent.mkdir(parents=True, exist_ok=True)
+              if path.exists():
+                  content = path.read_text()
+              else:
+                  content = '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n</resources>\n'
+
+              pattern = re.compile(
+                  r'(<style\s+name="' + re.escape(style_name) +
+                  r'"[^>]*>)(.*?)(</style>)',
+                  re.S
+              )
+              match = pattern.search(content)
+
+              if match:
+                  body = match.group(2)
+                  item_pattern = re.compile(
+                      r'<item\s+name="' + re.escape(item_name) +
+                      r'">.*?</item>',
+                      re.S
+                  )
+                  item = f'<item name="{item_name}">{value}</item>'
+                  if item_pattern.search(body):
+                      body = item_pattern.sub(item, body)
+                  else:
+                      body += f'\n        {item}\n'
+                  content = content[:match.start()] + match.group(1) + body + match.group(3) + content[match.end():]
+              else:
+                  parent = "@android:style/Theme.Light.NoTitleBar"
+                  style = (
+                      f'    <style name="{style_name}" parent="{parent}">\n'
+                      f'        <item name="{item_name}">{value}</item>\n'
+                      f'    </style>\n'
+                  )
+                  content = content.replace("</resources>", style + "</resources>")
+
+              path.write_text(content)
+
+          for folder in ("values", "values-night"):
+              styles = res / folder / "styles.xml"
+              set_item(styles, "LaunchTheme",
+                       "android:windowBackground", "@drawable/launch_background")
+              set_item(styles, "NormalTheme",
+                       "android:windowBackground", cream)
+
+          for folder in ("values-v31", "values-night-v31"):
+              styles = res / folder / "styles.xml"
+              set_item(styles, "LaunchTheme",
+                       "android:windowSplashScreenBackground", cream)
+              set_item(styles, "NormalTheme",
+                       "android:windowBackground", cream)
+
+          for folder in ("drawable", "drawable-v21"):
+              launch = res / folder / "launch_background.xml"
+              if launch.exists():
+                  content = launch.read_text()
+                  content = content.replace(
+                      "@android:color/white", cream
+                  )
+                  launch.write_text(content)
+
+          print("KODI launch backgrounds configured.")
+          PY
+
       - name: Configure Android SDK paths
         run: |
           echo "flutter.sdk=$FLUTTER_ROOT" > android/local.properties
