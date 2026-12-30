@@ -2737,6 +2737,160 @@ class _AdminScreenState extends State<AdminScreen>
   }
 }
 
+class AdminPersonalDetailsScreen extends StatefulWidget {
+  const AdminPersonalDetailsScreen({super.key});
+
+  @override
+  State<AdminPersonalDetailsScreen> createState() =>
+      _AdminPersonalDetailsScreenState();
+}
+
+class _AdminPersonalDetailsScreenState
+    extends State<AdminPersonalDetailsScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _name = TextEditingController();
+  final _phone = TextEditingController();
+  final _email = TextEditingController();
+
+  bool loading = true;
+  bool saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadProfile();
+  }
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _phone.dispose();
+    _email.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadProfile() async {
+    final profile = await LocalStore.instance.adminProfile();
+
+    if (!mounted) return;
+
+    _name.text = profile?['name'] as String? ?? '';
+    _phone.text = profile?['phone'] as String? ?? '';
+    _email.text = profile?['email'] as String? ?? '';
+
+    setState(() => loading = false);
+  }
+
+  Future<void> _saveProfile() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    setState(() => saving = true);
+
+    try {
+      await LocalStore.instance.updateAdminProfile(
+        name: _name.text,
+        phone: _phone.text,
+        email: _email.text,
+      );
+
+      if (!mounted) return;
+
+      snack(context, 'Administrator details saved.');
+    } catch (_) {
+      if (!mounted) return;
+
+      snack(context, 'Could not save administrator details.');
+    } finally {
+      if (mounted) {
+        setState(() => saving = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Personal Details'),
+      ),
+      body: loading
+          ? const KodiLoadingView()
+          : Form(
+              key: _formKey,
+              child: ListView(
+                padding: const EdgeInsets.all(20),
+                children: [
+                  TextFormField(
+                    controller: _name,
+                    textCapitalization: TextCapitalization.words,
+                    decoration: const InputDecoration(
+                      labelText: 'Full Name',
+                      border: OutlineInputBorder(),
+                    ),
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) {
+                        return 'Enter your full name.';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: _phone,
+                    keyboardType: TextInputType.phone,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.digitsOnly,
+                      LengthLimitingTextInputFormatter(10),
+                    ],
+                    decoration: const InputDecoration(
+                      labelText: 'Phone Number',
+                      border: OutlineInputBorder(),
+                    ),
+                    validator: (value) {
+                      if (value == null ||
+                          !RegExp(r'^\d{10}$').hasMatch(value.trim())) {
+                        return 'Enter a valid 10-digit phone number.';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: _email,
+                    keyboardType: TextInputType.emailAddress,
+                    decoration: const InputDecoration(
+                      labelText: 'Email Address (Optional)',
+                      border: OutlineInputBorder(),
+                    ),
+                    validator: (value) {
+                      final email = value?.trim() ?? '';
+                      if (email.isNotEmpty &&
+                          !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+                              .hasMatch(email)) {
+                        return 'Enter a valid email address.';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 24),
+                  FilledButton(
+                    onPressed: saving ? null : _saveProfile,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: orange,
+                      padding: const EdgeInsets.all(16),
+                    ),
+                    child: Text(
+                      saving ? 'Saving...' : 'Save Details',
+                    ),
+                  ),
+                ],
+              ),
+            ),
+    );
+  }
+}
+
+
 class MainScreen extends StatefulWidget {
   final Map<String, Object?> user;
   final VoidCallback onLogout;
