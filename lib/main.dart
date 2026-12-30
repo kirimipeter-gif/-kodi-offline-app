@@ -1182,9 +1182,38 @@ class KodiApp extends StatefulWidget {
   State<KodiApp> createState() => _KodiAppState();
 }
 
-
 class _KodiAppState extends State<KodiApp> {
   ThemeMode themeMode = ThemeMode.light;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadThemePreference();
+  }
+
+  Future<void> _loadThemePreference() async {
+    await LocalStore.instance.ready;
+    final preference = await LocalStore.instance.themePreference();
+
+    if (!mounted) return;
+
+    setState(() {
+      themeMode =
+          preference == 'dark' ? ThemeMode.dark : ThemeMode.light;
+    });
+  }
+
+  Future<void> _setThemeMode(ThemeMode mode) async {
+    await LocalStore.instance.setThemePreference(
+      mode == ThemeMode.dark ? 'dark' : 'light',
+    );
+
+    if (!mounted) return;
+
+    setState(() {
+      themeMode = mode;
+    });
+  }
 
   @override
   Widget build(BuildContext context) => MaterialApp(
