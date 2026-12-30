@@ -3056,7 +3056,14 @@ class AdminProfileScreen extends StatelessWidget {
               title: const Text('Change Password'),
               subtitle: const Text('Update your administrator password'),
               trailing: const Icon(Icons.chevron_right),
-              onTap: () => _notReady(context),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const AdminChangePasswordScreen(),
+                  ),
+                );
+              },
             ),
           ),
           Card(
