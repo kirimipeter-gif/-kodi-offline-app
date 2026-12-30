@@ -712,6 +712,42 @@ Future<Map<String, Object?>?> login(
 
     return hash(password, a['salt'] as String) == a['pass_hash'];
   }
+
+
+   Future<bool> changeAdminPassword(
+    String currentPassword,
+    String newPassword,
+  ) async {
+    final rows = await db.query(
+      'admin_credentials',
+      where: 'id=?',
+      whereArgs: [1],
+      limit: 1,
+    );
+
+    if (rows.isEmpty) return false;
+
+    final admin = rows.first;
+
+    if (hash(currentPassword, admin['salt'] as String) !=
+        admin['pass_hash']) {
+      return false;
+    }
+
+    final newSalt = const Uuid().v4();
+
+    await db.update(
+      'admin_credentials',
+      {
+        'salt': newSalt,
+        'pass_hash': hash(newPassword, newSalt),
+      },
+      where: 'id=?',
+      whereArgs: [1],
+    );
+
+    return true;
+  }
   
   Future<String?> adminProfilePicture() async {
     final rows = await db.query(
