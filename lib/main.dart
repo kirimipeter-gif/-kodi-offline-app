@@ -2427,14 +2427,51 @@ class _AdminScreenState extends State<AdminScreen>
                 : tab == 2
                     ? _ratesPage()
                     : tab == 3
-                        ? const Center(
-                            child: Text('Reports section will be set up next.'),
-                          )
+                        ? _reportsPage()
                         : const AdminProfileScreen(),
       ),
     );
   }
 
+  Widget _reportsPage() {
+    const reports = [
+      'Platform Overview Report',
+      'Property Listings Report',
+      'Customer Accounts Report',
+      'Owner Accounts Report',
+      'Revenue Report',
+      'Payments Report',
+      'Listing Expiry Report',
+      'Listing Renewal Report',
+      'Admin Activity Report',
+      'Promotions Report',
+    ];
+
+    return ListView(
+      padding: const EdgeInsets.all(12),
+      children: reports.map((title) {
+        return Card(
+          child: ListTile(
+            leading: const Icon(
+              Icons.assessment_outlined,
+              color: orange,
+            ),
+            title: Text(title),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => AdminReportScreen(title: title),
+                ),
+              );
+            },
+          ),
+        );
+      }).toList(),
+    );
+  }
+  
   Widget _dashboardPage() {
     return GridView.count(
       padding: const EdgeInsets.all(16),
