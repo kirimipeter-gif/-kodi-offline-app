@@ -197,7 +197,7 @@ class LocalStore {
 
     db = await openDatabase(
       p.join(base.path, 'kodi_local.db'),
-      version: 8,
+      version: 9,
       onCreate: (d, v) async {
         await d.execute('''
           CREATE TABLE accounts(
@@ -353,6 +353,17 @@ class LocalStore {
         if (oldVersion < 8) {
           await d.execute(
             'ALTER TABLE admin_credentials ADD COLUMN profile_picture TEXT',
+                if (oldVersion < 9) {
+          await d.execute(
+            'ALTER TABLE admin_credentials ADD COLUMN name TEXT',
+          );
+          await d.execute(
+            'ALTER TABLE admin_credentials ADD COLUMN phone TEXT',
+          );
+          await d.execute(
+            'ALTER TABLE admin_credentials ADD COLUMN email TEXT',
+          );
+        }
           );
         }
       },
@@ -364,6 +375,9 @@ class LocalStore {
       CREATE TABLE IF NOT EXISTS admin_credentials(
         id INTEGER PRIMARY KEY CHECK(id=1),
         username TEXT NOT NULL UNIQUE,
+        name TEXT,
+        phone TEXT,
+        email TEXT,
         salt TEXT NOT NULL,
         pass_hash TEXT NOT NULL,
         profile_picture TEXT,
