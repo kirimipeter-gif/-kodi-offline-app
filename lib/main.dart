@@ -3137,6 +3137,7 @@ class _AdminReportScreenState extends State<AdminReportScreen> {
         _customRange = selected;
         _selectedPeriod = 'Custom date range';
       });
+      await _loadReportRecords();
     }
   }
 
