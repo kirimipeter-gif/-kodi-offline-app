@@ -350,10 +350,10 @@ class LocalStore {
             'ALTER TABLE accounts ADD COLUMN profile_picture TEXT',
           );
         }
-        if (oldVersion < 8) {
+        if (oldVersion >= 2 && oldVersion < 9) {
           await d.execute(
             'ALTER TABLE admin_credentials ADD COLUMN profile_picture TEXT',
-                if (oldVersion < 9) {
+          );
           await d.execute(
             'ALTER TABLE admin_credentials ADD COLUMN name TEXT',
           );
@@ -362,8 +362,6 @@ class LocalStore {
           );
           await d.execute(
             'ALTER TABLE admin_credentials ADD COLUMN email TEXT',
-          );
-        }
           );
         }
       },
