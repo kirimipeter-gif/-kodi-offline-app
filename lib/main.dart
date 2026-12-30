@@ -786,11 +786,23 @@ Future<Map<String, Object?>?> login(
       whereArgs: [1],
     );
   }
-  
+
   Future<Map<String, Object?>?> adminProfile() async {
     final rows = await db.query(
       'admin_credentials',
       columns: ['name', 'phone', 'email'],
+      where: 'id=?',
+      whereArgs: [1],
+      limit: 1,
+    );
+
+    return rows.isEmpty ? null : rows.first;
+  }
+
+  Future<Map<String, Object?>?> adminAccountInformation() async {
+    final rows = await db.query(
+      'admin_credentials',
+      columns: ['username', 'phone', 'email', 'created_at'],
       where: 'id=?',
       whereArgs: [1],
       limit: 1,
