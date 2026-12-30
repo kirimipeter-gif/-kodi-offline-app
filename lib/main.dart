@@ -2899,6 +2899,327 @@ class _AdminScreenState extends State<AdminScreen>
   }
 }
 
+
+class AdminReportScreen extends StatefulWidget {
+  final String title;
+
+  const AdminReportScreen({
+    super.key,
+    required this.title,
+  });
+
+  @override
+  State<AdminReportScreen> createState() => _AdminReportScreenState();
+}
+
+class _AdminReportScreenState extends State<AdminReportScreen> {
+  String _selectedPeriod = 'Today';
+  DateTimeRange? _customRange;
+  final TextEditingController _searchController =
+      TextEditingController();
+
+  String _formatDate(DateTime date) {
+    final day = date.day.toString().padLeft(2, '0');
+    final month = date.month.toString().padLeft(2, '0');
+    return '$day/$month/${date.year}';
+  }
+
+  DateTimeRange _currentPeriod() {
+    final today = DateTime.now();
+
+    switch (_selectedPeriod) {
+      case 'Last 7 days':
+        return DateTimeRange(
+          start: today.subtract(const Duration(days: 6)),
+          end: today,
+        );
+      case 'Last 30 days':
+        return DateTimeRange(
+          start: today.subtract(const Duration(days: 29)),
+          end: today,
+        );
+      case 'Last 32 days':
+        return DateTimeRange(
+          start: today.subtract(const Duration(days: 31)),
+          end: today,
+        );
+      case 'Custom date range':
+        return _customRange ??
+            DateTimeRange(start: today, end: today);
+      default:
+        return DateTimeRange(start: today, end: today);
+    }
+  }
+
+  Future<void> _chooseCustomRange() async {
+    final today = DateTime.now();
+
+    final selected = await showDateRangePicker(
+      context: context,
+      firstDate: DateTime(2020),
+      lastDate: today,
+      initialDateRange: _customRange ??
+          DateTimeRange(start: today, end: today),
+    );
+
+    if (selected != null) {
+      setState(() {
+        _customRange = selected;
+        _selectedPeriod = 'Custom date range';
+      });
+    }
+  }
+
+  String get _periodText {
+    final range = _currentPeriod();
+    return '${_formatDate(range.start)} - ${_formatDate(range.end)}';
+  }
+
+  Future<pw.Document> _createReportPdf() async {
+    final pdf = pw.Document();
+
+    pdf.addPage(
+      pw.MultiPage(
+        build: (context) => [
+          pw.Text(
+            'KODI.',
+            style: pw.TextStyle(
+              fontSize: 24,
+              fontWeight: pw.FontWeight.bold,
+            ),
+          ),
+          pw.SizedBox(height: 12),
+          pw.Text(
+            widget.title,
+            style: pw.TextStyle(
+              fontSize: 18,
+              fontWeight: pw.FontWeight.bold,
+            ),
+          ),
+          pw.SizedBox(height: 8),
+          pw.Text('Reporting period: $_periodText'),
+          pw.Divider(),
+          pw.SizedBox(height: 12),
+          pw.Text(
+            'No report records are connected yet.',
+          ),
+        ],
+      ),
+    );
+
+    return pdf;
+  }
+
+  Future<void> _downloadPdf() async {
+    try {
+      final pdf = await _createReportPdf();
+      final directory =
+          await getApplicationDocumentsDirectory();
+      final fileName = widget.title
+          .replaceAll(RegExp(r'[^A-Za-z0-9]+'), '_');
+      final file = File(
+        '${directory.path}/${fileName}_report.pdf',
+      );
+
+      await file.writeAsBytes(await pdf.save());
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('PDF saved to ${file.path}'),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Could not save the report PDF.'),
+        ),
+      );
+    }
+  }
+
+  Future<void> _printReport() async {
+    try {
+      final pdf = await _createReportPdf();
+
+      await Printing.layoutPdf(
+        onLayout: (format) => pdf.save(),
+      );
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Could not open the print screen.'),
+        ),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(widget.title),
+        backgroundColor: orange,
+        foregroundColor: Colors.white,
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          const Center(
+            child: Text(
+              'KODI.',
+              style: TextStyle(
+                fontSize: 26,
+                fontWeight: FontWeight.bold,
+                color: orange,
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Center(
+            child: Text(
+              widget.title,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Center(
+            child: Text(
+              'Reporting period: $_periodText',
+              textAlign: TextAlign.center,
+            ),
+          ),
+          const SizedBox(height: 20),
+          DropdownButtonFormField<String>(
+            value: _selectedPeriod,
+            decoration: const InputDecoration(
+              labelText: 'Date period',
+              border: OutlineInputBorder(),
+            ),
+            items: const [
+              DropdownMenuItem(
+                value: 'Today',
+                child: Text('Today'),
+              ),
+              DropdownMenuItem(
+                value: 'Last 7 days',
+                child: Text('Last 7 days'),
+              ),
+              DropdownMenuItem(
+                value: 'Last 30 days',
+                child: Text('Last 30 days'),
+              ),
+              DropdownMenuItem(
+                value: 'Last 32 days',
+                child: Text('Last 32 days'),
+              ),
+              DropdownMenuItem(
+                value: 'Custom date range',
+                child: Text('Custom date range'),
+              ),
+            ],
+            onChanged: (value) {
+              if (value == null) return;
+
+              if (value == 'Custom date range') {
+                _chooseCustomRange();
+              } else {
+                setState(() {
+                  _selectedPeriod = value;
+                });
+              }
+            },
+          ),
+          if (_selectedPeriod == 'Custom date range') ...[
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              onPressed: _chooseCustomRange,
+              icon: const Icon(Icons.date_range),
+              label: const Text('Choose date range'),
+            ),
+          ],
+          const SizedBox(height: 16),
+          TextField(
+            controller: _searchController,
+            decoration: InputDecoration(
+              labelText: 'Search report',
+              border: const OutlineInputBorder(),
+              prefixIcon: const Icon(Icons.search),
+              suffixIcon: IconButton(
+                icon: const Icon(Icons.clear),
+                onPressed: () {
+                  _searchController.clear();
+                },
+              ),
+            ),
+          ),
+          const SizedBox(height: 20),
+          const Divider(),
+          const Center(
+            child: Padding(
+              padding: EdgeInsets.symmetric(vertical: 28),
+              child: Column(
+                children: [
+                  Icon(
+                    Icons.assessment_outlined,
+                    size: 44,
+                    color: orange,
+                  ),
+                  SizedBox(height: 12),
+                  Text(
+                    'Report records will appear here.',
+                    textAlign: TextAlign.center,
+                  ),
+                  SizedBox(height: 6),
+                  Text(
+                    'Report data connection is the next step.',
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const Divider(),
+          const Text(
+            'Records loaded: 0',
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 20),
+          OutlinedButton.icon(
+            onPressed: _downloadPdf,
+            icon: const Icon(Icons.download),
+            label: const Text('Download PDF'),
+          ),
+          const SizedBox(height: 10),
+          FilledButton.icon(
+            onPressed: _printReport,
+            style: FilledButton.styleFrom(
+              backgroundColor: orange,
+            ),
+            icon: const Icon(Icons.print),
+            label: const Text('Print Report'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class AdminPersonalDetailsScreen extends StatefulWidget {
   const AdminPersonalDetailsScreen({super.key});
 
