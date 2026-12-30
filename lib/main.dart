@@ -3171,8 +3171,6 @@ class _AdminReportScreenState extends State<AdminReportScreen> {
           pw.Text('Reporting period: $_periodText'),
           pw.Divider(),
           pw.SizedBox(height: 12),
-          pw.Text(
-            'No report records are connected yet.',
         ],
       ),
     );
