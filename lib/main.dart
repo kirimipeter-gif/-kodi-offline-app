@@ -2311,22 +2311,35 @@ class _AdminScreenState extends State<AdminScreen>
 
   @override
   Widget build(BuildContext context) {
+    final titles = [
+      'KODI. Admin',
+      'Listings',
+      'Rates',
+      'Reports',
+      'Profile',
+    ];
+
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, result) {
         if (didPop) return;
-
         widget.onLogout();
       },
       child: Scaffold(
         appBar: AppBar(
-          title: const Text(
-            'KODI. Admin',
-            style: TextStyle(
+          title: Text(
+            titles[tab],
+            style: const TextStyle(
               color: orange,
               fontWeight: FontWeight.w900,
             ),
           ),
+          leading: tab == 0
+              ? null
+              : IconButton(
+                  icon: const Icon(Icons.arrow_back),
+                  onPressed: () => setState(() => tab = 0),
+                ),
           actions: [
             IconButton(
               tooltip: 'Lock administrator',
@@ -2335,25 +2348,63 @@ class _AdminScreenState extends State<AdminScreen>
             ),
           ],
         ),
-        body: tab == 0 ? _moderationPage() : _ratesPage(),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: tab,
-          onDestinationSelected: (v) => setState(() => tab = v),
-          destinations: const [
-            NavigationDestination(
-              icon: Icon(Icons.fact_check_outlined),
-              label: 'Listings',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.payments_outlined),
-              label: 'Rates',
+        body: tab == 0
+            ? _dashboardPage()
+            : tab == 1
+                ? _moderationPage()
+                : tab == 2
+                    ? _ratesPage()
+                    : tab == 3
+                        ? const Center(
+                            child: Text('Reports section will be set up next.'),
+                          )
+                        : const AdminProfileScreen(),
+      ),
+    );
+  }
+
+  Widget _dashboardPage() {
+    return GridView.count(
+      padding: const EdgeInsets.all(16),
+      crossAxisCount: 2,
+      crossAxisSpacing: 14,
+      mainAxisSpacing: 14,
+      childAspectRatio: 1.45,
+      children: [
+        _dashboardTile('Listings', Icons.fact_check_outlined, 1),
+        _dashboardTile('Rates', Icons.payments_outlined, 2),
+        _dashboardTile('Reports', Icons.assessment_outlined, 3),
+        _dashboardTile('Profile', Icons.person_outline, 4),
+      ],
+    );
+  }
+
+  Widget _dashboardTile(String title, IconData icon, int destination) {
+    return Material(
+      color: orange,
+      borderRadius: BorderRadius.circular(12),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () => setState(() => tab = destination),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, color: Colors.white, size: 34),
+            const SizedBox(height: 10),
+            Text(
+              title,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ],
         ),
       ),
     );
   }
-  
+
   Widget _moderationPage() {
     return FutureBuilder<List<Map<String, Object?>>>(
       future: LocalStore.instance.listings(allStatuses: true),
@@ -2890,6 +2941,71 @@ class _AdminPersonalDetailsScreenState
   }
 }
 
+
+class AdminProfileScreen extends StatelessWidget {
+  const AdminProfileScreen({super.key});
+
+  void _notReady(BuildContext context) {
+    snack(context, 'This section has not been set up yet.');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Admin Profile'),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(12),
+        children: [
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.person_outline, color: orange),
+              title: const Text('Personal Details'),
+              subtitle: const Text('View and edit your personal details'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const AdminPersonalDetailsScreen(),
+                  ),
+                );
+              },
+            ),
+          ),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.photo_camera_outlined, color: orange),
+              title: const Text('Profile Picture'),
+              subtitle: const Text('View or update your profile picture'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => _notReady(context),
+            ),
+          ),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.lock_outline, color: orange),
+              title: const Text('Change Password'),
+              subtitle: const Text('Update your administrator password'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => _notReady(context),
+            ),
+          ),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.info_outline, color: orange),
+              title: const Text('Account Information'),
+              subtitle: const Text('View your administrator account details'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => _notReady(context),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
 class MainScreen extends StatefulWidget {
   final Map<String, Object?> user;
