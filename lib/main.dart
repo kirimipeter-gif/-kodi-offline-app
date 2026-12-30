@@ -3004,7 +3004,14 @@ class AdminProfileScreen extends StatelessWidget {
               title: const Text('Profile Picture'),
               subtitle: const Text('View or update your profile picture'),
               trailing: const Icon(Icons.chevron_right),
-              onTap: () => _notReady(context),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const AdminProfilePictureScreen(),
+                  ),
+                );
+              },
             ),
           ),
           Card(
@@ -3026,6 +3033,110 @@ class AdminProfileScreen extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class AdminProfilePictureScreen extends StatefulWidget {
+  const AdminProfilePictureScreen({super.key});
+
+  @override
+  State<AdminProfilePictureScreen> createState() =>
+      _AdminProfilePictureScreenState();
+}
+
+class _AdminProfilePictureScreenState
+    extends State<AdminProfilePictureScreen> {
+  String? profilePicturePath;
+  bool loading = true;
+  bool uploading = false;
+
+  final ImagePicker imagePicker = ImagePicker();
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPicture();
+  }
+
+  Future<void> _loadPicture() async {
+    final path = await LocalStore.instance.adminProfilePicture();
+
+    if (!mounted) return;
+
+    setState(() {
+      profilePicturePath = path;
+      loading = false;
+    });
+  }
+
+  Future<void> _uploadPicture() async {
+    final XFile? image = await imagePicker.pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 85,
+    );
+
+    if (image == null || !mounted) return;
+
+    setState(() => uploading = true);
+
+    try {
+      await LocalStore.instance.updateAdminProfilePicture(image.path);
+      final path = await LocalStore.instance.adminProfilePicture();
+
+      if (!mounted) return;
+
+      setState(() => profilePicturePath = path);
+      snack(context, 'Profile picture updated.');
+    } catch (e) {
+      if (mounted) {
+        snack(context, 'Could not update profile picture.');
+      }
+    } finally {
+      if (mounted) setState(() => uploading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final hasPicture = profilePicturePath != null &&
+        File(profilePicturePath!).existsSync();
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Admin Profile Picture'),
+      ),
+      body: Center(
+        child: loading
+            ? const CircularProgressIndicator(color: orange)
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  CircleAvatar(
+                    radius: 64,
+                    backgroundColor: Colors.black12,
+                    backgroundImage: hasPicture
+                        ? FileImage(File(profilePicturePath!))
+                        : null,
+                    child: hasPicture
+                        ? null
+                        : const Icon(
+                            Icons.person,
+                            size: 72,
+                            color: Colors.black,
+                          ),
+                  ),
+                  const SizedBox(height: 24),
+                  FilledButton(
+                    onPressed: uploading ? null : _uploadPicture,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: orange,
+                    ),
+                    child: const Text('Upload Picture'),
+                  ),
+                ],
+              ),
       ),
     );
   }
