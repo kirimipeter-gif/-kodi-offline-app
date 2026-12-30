@@ -3176,6 +3176,7 @@ class _AdminReportScreenState extends State<AdminReportScreen> {
   }
   
   Future<pw.Document> _createReportPdf() async {
+    final reportRecords = await _loadAllReportRecordsForPdf();
     final pdf = pw.Document();
 
     pdf.addPage(
@@ -3200,10 +3201,10 @@ class _AdminReportScreenState extends State<AdminReportScreen> {
           pw.Text('Reporting period: $_periodText'),
           pw.Divider(),
           pw.SizedBox(height: 12),
-          if (_records.isEmpty)
+          if (reportRecords.isEmpty)
             pw.Text('No records found for this reporting period.')
           else
-            ..._records.map((record) {
+            ...reportRecords.map((record) {
               final recordTitle =
                   record['title']?.toString() ??
                   record['name']?.toString() ??
