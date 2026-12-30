@@ -3576,6 +3576,36 @@ class _AdminReportScreenState extends State<AdminReportScreen> {
                 child: CircularProgressIndicator(),
               ),
             )
+          else if (_isPlatformOverview &&
+              _loading &&
+              _overview == null)
+            const Center(
+              child: Padding(
+                padding: EdgeInsets.all(20),
+                child: CircularProgressIndicator(),
+              ),
+            )
+          else if (_isPlatformOverview && _overview != null)
+            ..._platformOverviewRows(_overview!).map((row) {
+              return Card(
+                child: ListTile(
+                  title: Text(row.key),
+                  trailing: Text(
+                    row.value,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              );
+            })
+          else if (_loading && _records.isEmpty)
+            const Center(
+              child: Padding(
+                padding: EdgeInsets.all(20),
+                child: CircularProgressIndicator(),
+              ),
+            )
           else if (_records.isEmpty)
             const Center(
               child: Padding(
@@ -3616,21 +3646,23 @@ class _AdminReportScreenState extends State<AdminReportScreen> {
               );
             }),
           ],
-          const Divider(),
-          Text(
-            'Records loaded: ${_records.length}',
-            textAlign: TextAlign.center,
-          ),
-          if (_hasMore && _reportDataAvailable)
-            Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: OutlinedButton(
-                onPressed: _loading ? null : _loadMoreRecords,
-                child: Text(
-                  _loading ? 'Loading...' : 'Load More (32)',
+          if (!_isPlatformOverview) ...[
+            const Divider(),
+            Text(
+              'Records loaded: ${_records.length}',
+              textAlign: TextAlign.center,
+            ),
+            if (_hasMore && _reportDataAvailable)
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: OutlinedButton(
+                  onPressed: _loading ? null : _loadMoreRecords,
+                  child: Text(
+                    _loading ? 'Loading...' : 'Load More (32)',
+                  ),
                 ),
               ),
-            ),
+          ],
           const SizedBox(height: 20),
           OutlinedButton.icon(
             onPressed: _downloadPdf,
