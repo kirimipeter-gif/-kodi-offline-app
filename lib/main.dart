@@ -920,6 +920,31 @@ Future<Map<String, Object?>?> login(
     });
   }
 
+  Future<String> themePreference() async {
+    final rows = await db.query(
+      'app_settings',
+      where: 'setting_key=?',
+      whereArgs: ['theme_mode'],
+      limit: 1,
+    );
+
+    if (rows.isEmpty) return 'light';
+
+    final value = rows.first['setting_value'] as String;
+    return value == 'dark' ? 'dark' : 'light';
+  }
+
+  Future<void> setThemePreference(String value) async {
+    await db.insert(
+      'app_settings',
+      {
+        'setting_key': 'theme_mode',
+        'setting_value': value == 'dark' ? 'dark' : 'light',
+      },
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
   Future<List<Map<String, Object?>>> rateHistory() {
     return db.query('rate_history', orderBy: 'changed_at DESC');
   }
