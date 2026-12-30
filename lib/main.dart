@@ -4963,9 +4963,38 @@ class _MainScreenState extends State<MainScreen>
   }
 
   void _menuAction(String value) {
+    if (value == 'settings') {
+      showDialog(
+        context: context,
+        builder: (c) => AlertDialog(
+          title: const Text('Settings'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                leading: const Icon(Icons.dark_mode),
+                title: const Text('Dark Mode'),
+                onTap: () async {
+                  Navigator.pop(c);
+                  await widget.onThemeChanged(ThemeMode.dark);
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.light_mode),
+                title: const Text('Light Mode'),
+                onTap: () async {
+                  Navigator.pop(c);
+                  await widget.onThemeChanged(ThemeMode.light);
+                },
+              ),
+            ],
+          ),
+        ),
+      );
+      return;
+    }
+
     final messages = {
-      'settings': 'Settings will be expanded in the cloud-enabled release.',
-      'theme': 'Theme selection will be available in the next UI update.',
       'version': 'KODI. Offline • Version 1.0.0',
       'help': 'For assistance, contact KODI support.',
       'contact': 'Contact details will be published before public launch.',
