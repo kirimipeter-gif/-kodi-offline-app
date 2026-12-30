@@ -3569,13 +3569,6 @@ class _AdminReportScreenState extends State<AdminReportScreen> {
                 ),
               ),
             )
-          else if (_loading && _records.isEmpty)
-            const Center(
-              child: Padding(
-                padding: EdgeInsets.all(20),
-                child: CircularProgressIndicator(),
-              ),
-            )
           else if (_isPlatformOverview &&
               _loading &&
               _overview == null)
