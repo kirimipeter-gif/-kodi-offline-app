@@ -1059,6 +1059,70 @@ Future<Map<String, Object?>?> login(
       offset: offset < 0 ? 0 : offset,
     );
   }
+
+  Future<Map<String, Object?>> adminPlatformOverview({
+    required DateTime start,
+    required DateTime end,
+  }) async {
+    final startDate =
+        DateTime(start.year, start.month, start.day);
+    final endDate =
+        DateTime(end.year, end.month, end.day)
+            .add(const Duration(days: 1));
+
+    final startText = startDate.toIso8601String();
+    final endText = endDate.toIso8601String();
+
+    final customerResult = await db.rawQuery(
+      '''
+      SELECT COUNT(*) AS total
+      FROM accounts
+      WHERE lower(role) = 'customer'
+      AND created_at >= ? AND created_at < ?
+      ''',
+      [startText, endText],
+    );
+
+    final ownerResult = await db.rawQuery(
+      '''
+      SELECT COUNT(*) AS total
+      FROM accounts
+      WHERE lower(role) = 'owner'
+      AND created_at >= ? AND created_at < ?
+      ''',
+      [startText, endText],
+    );
+
+    final listingResult = await db.rawQuery(
+      '''
+      SELECT COUNT(*) AS total
+      FROM listings
+      WHERE created_at >= ? AND created_at < ?
+      ''',
+      [startText, endText],
+    );
+
+    final statusResults = await db.rawQuery(
+      '''
+      SELECT status, COUNT(*) AS total
+      FROM listings
+      WHERE created_at >= ? AND created_at < ?
+      GROUP BY status
+      ORDER BY status
+      ''',
+      [startText, endText],
+    );
+
+    final rate = await dailyRate();
+
+    return {
+      'customerAccounts': customerResult.first['total'] ?? 0,
+      'ownerAccounts': ownerResult.first['total'] ?? 0,
+      'propertyListings': listingResult.first['total'] ?? 0,
+      'listingStatuses': statusResults,
+      'dailyListingRate': rate,
+    };
+  }
   
   Future<void> saveListing(Map<String, Object?> row) async {
     await db.insert(
