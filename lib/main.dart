@@ -3339,36 +3339,78 @@ class _AdminReportScreenState extends State<AdminReportScreen> {
             ),
           ),
           const SizedBox(height: 20),
-          const Divider(),
-          const Center(
-            child: Padding(
-              padding: EdgeInsets.symmetric(vertical: 28),
-              child: Column(
-                children: [
-                  Icon(
-                    Icons.assessment_outlined,
-                    size: 44,
-                    color: orange,
-                  ),
-                  SizedBox(height: 12),
-                  Text(
-                    'Report records will appear here.',
-                    textAlign: TextAlign.center,
-                  ),
-                  SizedBox(height: 6),
-                  Text(
-                    'Report data connection is the next step.',
-                    textAlign: TextAlign.center,
-                  ),
-                ],
+          if (!_reportDataAvailable)
+            const Center(
+              child: Padding(
+                padding: EdgeInsets.all(20),
+                child: Text(
+                  'Data source is not yet available for this report.',
+                  textAlign: TextAlign.center,
+                ),
               ),
-            ),
-          ),
+            )
+          else if (_loading && _records.isEmpty)
+            const Center(
+              child: Padding(
+                padding: EdgeInsets.all(20),
+                child: CircularProgressIndicator(),
+              ),
+            )
+          else if (_records.isEmpty)
+            const Center(
+              child: Padding(
+                padding: EdgeInsets.all(20),
+                child: Text('No records found for this period.'),
+              ),
+            )
+          else ...[
+            ..._records.map((record) {
+              final title =
+                  record['title']?.toString() ??
+                  record['name']?.toString() ??
+                  'Record';
+
+              final details = [
+                record['category'],
+                record['county'],
+                record['town'],
+                record['phone'],
+                record['email'],
+                record['status'],
+                record['expires_at'],
+                record['created_at'],
+              ]
+                  .where((value) =>
+                      value != null &&
+                      value.toString().isNotEmpty)
+                  .map((value) => value.toString())
+                  .join(' • ');
+
+              return Card(
+                child: ListTile(
+                  title: Text(title),
+                  subtitle: Text(
+                    details.isEmpty ? 'No additional details' : details,
+                  ),
+                ),
+              );
+            }),
+          ],
           const Divider(),
-          const Text(
-            'Records loaded: 0',
+          Text(
+            'Records loaded: ${_records.length}',
             textAlign: TextAlign.center,
           ),
+          if (_hasMore && _reportDataAvailable)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: OutlinedButton(
+                onPressed: _loading ? null : _loadMoreRecords,
+                child: Text(
+                  _loading ? 'Loading...' : 'Load More (32)',
+                ),
+              ),
+            ),
           const SizedBox(height: 20),
           OutlinedButton.icon(
             onPressed: _downloadPdf,
