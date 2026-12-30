@@ -3178,6 +3178,160 @@ class _AdminProfilePictureScreenState
   }
 }
 
+
+class AdminChangePasswordScreen extends StatefulWidget {
+  const AdminChangePasswordScreen({super.key});
+
+  @override
+  State<AdminChangePasswordScreen> createState() =>
+      _AdminChangePasswordScreenState();
+}
+
+class _AdminChangePasswordScreenState
+    extends State<AdminChangePasswordScreen> {
+  final currentPassword = TextEditingController();
+  final newPassword = TextEditingController();
+  final confirmPassword = TextEditingController();
+
+  bool currentVisible = false;
+  bool newVisible = false;
+  bool confirmVisible = false;
+  bool saving = false;
+
+  @override
+  void dispose() {
+    currentPassword.dispose();
+    newPassword.dispose();
+    confirmPassword.dispose();
+    super.dispose();
+  }
+
+  Widget _passwordField({
+    required TextEditingController controller,
+    required String label,
+    required bool visible,
+    required VoidCallback onToggle,
+  }) {
+    return TextField(
+      controller: controller,
+      obscureText: !visible,
+      decoration: InputDecoration(
+        labelText: label,
+        border: const OutlineInputBorder(),
+        suffixIcon: IconButton(
+          onPressed: onToggle,
+          icon: Icon(
+            visible ? Icons.visibility : Icons.visibility_off,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _savePassword() async {
+    if (currentPassword.text.isEmpty ||
+        newPassword.text.isEmpty ||
+        confirmPassword.text.isEmpty) {
+      snack(context, 'Please fill in all password fields.');
+      return;
+    }
+
+    if (newPassword.text.length < 10) {
+      snack(context, 'New password must be at least 10 characters.');
+      return;
+    }
+
+    if (newPassword.text != confirmPassword.text) {
+      snack(context, 'New passwords do not match.');
+      return;
+    }
+
+    if (currentPassword.text == newPassword.text) {
+      snack(context, 'Choose a different password.');
+      return;
+    }
+
+    setState(() => saving = true);
+
+    try {
+      final changed = await LocalStore.instance.changeAdminPassword(
+        currentPassword.text,
+        newPassword.text,
+      );
+
+      if (!mounted) return;
+
+      if (!changed) {
+        snack(context, 'Current password is incorrect.');
+        return;
+      }
+
+      currentPassword.clear();
+      newPassword.clear();
+      confirmPassword.clear();
+
+      snack(context, 'Administrator password changed successfully.');
+    } catch (e) {
+      if (mounted) {
+        snack(context, 'Could not change administrator password.');
+      }
+    } finally {
+      if (mounted) setState(() => saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Change Password'),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          _passwordField(
+            controller: currentPassword,
+            label: 'Current Password',
+            visible: currentVisible,
+            onToggle: () {
+              setState(() => currentVisible = !currentVisible);
+            },
+          ),
+          const SizedBox(height: 16),
+          _passwordField(
+            controller: newPassword,
+            label: 'New Password (minimum 10 characters)',
+            visible: newVisible,
+            onToggle: () {
+              setState(() => newVisible = !newVisible);
+            },
+          ),
+          const SizedBox(height: 16),
+          _passwordField(
+            controller: confirmPassword,
+            label: 'Confirm New Password',
+            visible: confirmVisible,
+            onToggle: () {
+              setState(() => confirmVisible = !confirmVisible);
+            },
+          ),
+          const SizedBox(height: 24),
+          FilledButton(
+            onPressed: saving ? null : _savePassword,
+            style: FilledButton.styleFrom(
+              backgroundColor: orange,
+              padding: const EdgeInsets.all(16),
+            ),
+            child: Text(
+              saving ? 'Saving...' : 'Change Password',
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class MainScreen extends StatefulWidget {
   final Map<String, Object?> user;
   final VoidCallback onLogout;
