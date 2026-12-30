@@ -712,7 +712,7 @@ Future<Map<String, Object?>?> login(
 
     return hash(password, a['salt'] as String) == a['pass_hash'];
   }
-
+  
   Future<String?> adminProfilePicture() async {
     final rows = await db.query(
       'admin_credentials',
@@ -725,6 +725,30 @@ Future<Map<String, Object?>?> login(
     if (rows.isEmpty) return null;
 
     return rows.first['profile_picture'] as String?;
+  }
+
+    Future<void> updateAdminProfilePicture(String imagePath) async {
+    final appDirectory = await getApplicationDocumentsDirectory();
+    final profileDirectory = Directory(
+      p.join(appDirectory.path, 'profile_pictures'),
+    );
+
+    await profileDirectory.create(recursive: true);
+
+    final extension = p.extension(imagePath);
+    final fileName =
+        '${const Uuid().v4()}${extension.isEmpty ? '.jpg' : extension}';
+
+    final savedFile = await File(imagePath).copy(
+      p.join(profileDirectory.path, fileName),
+    );
+
+    await db.update(
+      'admin_credentials',
+      {'profile_picture': savedFile.path},
+      where: 'id=?',
+      whereArgs: [1],
+    );
   }
   
   Future<Map<String, Object?>?> adminProfile() async {
