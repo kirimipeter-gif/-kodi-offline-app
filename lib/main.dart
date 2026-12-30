@@ -3076,10 +3076,15 @@ class _AdminReportScreenState extends State<AdminReportScreen> {
       TextEditingController();
 
   List<Map<String, Object?>> _records = [];
+  Map<String, Object?>? _overview;
   bool _loading = false;
   bool _hasMore = true;
 
-  bool get _reportDataAvailable => const [
+  bool get _isPlatformOverview =>
+      widget.title == 'Platform Overview Report';
+
+  bool get _reportDataAvailable => _isPlatformOverview ||
+      const [
         'Property Listings Report',
         'Customer Accounts Report',
         'Owner Accounts Report',
@@ -3098,6 +3103,7 @@ class _AdminReportScreenState extends State<AdminReportScreen> {
     if (!_reportDataAvailable) {
       setState(() {
         _records.clear();
+        _overview = null;
         _hasMore = false;
       });
       return;
@@ -3107,6 +3113,7 @@ class _AdminReportScreenState extends State<AdminReportScreen> {
       _loading = true;
       if (reset) {
         _records.clear();
+        _overview = null;
         _hasMore = true;
       }
     });
@@ -3114,6 +3121,24 @@ class _AdminReportScreenState extends State<AdminReportScreen> {
     try {
       await LocalStore.instance.ready;
       final range = _currentPeriod();
+
+      if (_isPlatformOverview) {
+        final overview =
+            await LocalStore.instance.adminPlatformOverview(
+          start: range.start,
+          end: range.end,
+        );
+
+        if (!mounted) return;
+
+        setState(() {
+          _overview = overview;
+          _records.clear();
+          _hasMore = false;
+          _loading = false;
+        });
+        return;
+      }
 
       final results =
           await LocalStore.instance.adminReportRecords(
