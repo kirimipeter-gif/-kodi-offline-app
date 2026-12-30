@@ -3303,15 +3303,16 @@ class _AdminReportScreenState extends State<AdminReportScreen> {
                 child: Text('Custom date range'),
               ),
             ],
-            onChanged: (value) {
+            onChanged: (value) async {
               if (value == null) return;
 
               if (value == 'Custom date range') {
-                _chooseCustomRange();
+                await _chooseCustomRange();
               } else {
                 setState(() {
                   _selectedPeriod = value;
                 });
+                await _loadReportRecords();
               }
             },
           ),
