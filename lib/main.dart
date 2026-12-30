@@ -3084,7 +3084,14 @@ class AdminProfileScreen extends StatelessWidget {
               title: const Text('Account Information'),
               subtitle: const Text('View your administrator account details'),
               trailing: const Icon(Icons.chevron_right),
-              onTap: () => _notReady(context),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const AdminAccountInformationScreen(),
+                  ),
+                );
+              },
             ),
           ),
         ],
