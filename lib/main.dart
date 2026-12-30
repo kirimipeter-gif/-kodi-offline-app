@@ -3145,7 +3145,36 @@ class _AdminReportScreenState extends State<AdminReportScreen> {
     final range = _currentPeriod();
     return '${_formatDate(range.start)} - ${_formatDate(range.end)}';
   }
+  Future<List<Map<String, Object?>>> _loadAllReportRecordsForPdf() async {
+    if (!_reportDataAvailable) return [];
 
+    await LocalStore.instance.ready;
+    final range = _currentPeriod();
+    final allRecords = <Map<String, Object?>>[];
+    var offset = 0;
+
+    while (true) {
+      final batch =
+          await LocalStore.instance.adminReportRecords(
+        reportTitle: widget.title,
+        start: range.start,
+        end: range.end,
+        search: _searchController.text,
+        limit: 32,
+        offset: offset,
+      );
+
+      if (batch.isEmpty) break;
+
+      allRecords.addAll(batch);
+      offset += batch.length;
+
+      if (batch.length < 32) break;
+    }
+
+    return allRecords;
+  }
+  
   Future<pw.Document> _createReportPdf() async {
     final pdf = pw.Document();
 
