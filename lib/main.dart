@@ -3303,7 +3303,20 @@ class _AdminReportScreenState extends State<AdminReportScreen> {
   }
   
   Future<pw.Document> _createReportPdf() async {
-    final reportRecords = await _loadAllReportRecordsForPdf();
+    await LocalStore.instance.ready;
+
+    final range = _currentPeriod();
+    final overview = _isPlatformOverview
+        ? await LocalStore.instance.adminPlatformOverview(
+            start: range.start,
+            end: range.end,
+          )
+        : null;
+
+    final reportRecords = _isPlatformOverview
+        ? <Map<String, Object?>>[]
+        : await _loadAllReportRecordsForPdf();
+
     final pdf = pw.Document();
 
     pdf.addPage(
@@ -3328,7 +3341,11 @@ class _AdminReportScreenState extends State<AdminReportScreen> {
           pw.Text('Reporting period: $_periodText'),
           pw.Divider(),
           pw.SizedBox(height: 12),
-          if (reportRecords.isEmpty)
+          if (_isPlatformOverview)
+            ..._platformOverviewRows(overview!).map(
+              (row) => pw.Text('${row.key}: ${row.value}'),
+            )
+          else if (reportRecords.isEmpty)
             pw.Text('No records found for this reporting period.')
           else
             ...reportRecords.map((record) {
