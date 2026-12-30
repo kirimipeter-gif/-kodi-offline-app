@@ -3011,6 +3011,83 @@ class _AdminReportScreenState extends State<AdminReportScreen> {
   final TextEditingController _searchController =
       TextEditingController();
 
+  List<Map<String, Object?>> _records = [];
+  bool _loading = false;
+  bool _hasMore = true;
+
+  bool get _reportDataAvailable => const [
+        'Property Listings Report',
+        'Customer Accounts Report',
+        'Owner Accounts Report',
+        'Listing Expiry Report',
+      ].contains(widget.title);
+
+  @override
+  void initState() {
+    super.initState();
+    _loadReportRecords();
+  }
+
+  Future<void> _loadReportRecords({bool reset = true}) async {
+    if (_loading) return;
+
+    if (!_reportDataAvailable) {
+      setState(() {
+        _records.clear();
+        _hasMore = false;
+      });
+      return;
+    }
+
+    setState(() {
+      _loading = true;
+      if (reset) {
+        _records.clear();
+        _hasMore = true;
+      }
+    });
+
+    try {
+      await LocalStore.instance.ready;
+      final range = _currentPeriod();
+
+      final results =
+          await LocalStore.instance.adminReportRecords(
+        reportTitle: widget.title,
+        start: range.start,
+        end: range.end,
+        search: _searchController.text,
+        limit: 32,
+        offset: reset ? 0 : _records.length,
+      );
+
+      if (!mounted) return;
+
+      setState(() {
+        _records.addAll(results);
+        _hasMore = results.length == 32;
+        _loading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        _loading = false;
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Could not load report records.'),
+        ),
+      );
+    }
+  }
+
+  Future<void> _loadMoreRecords() async {
+    if (_loading || !_hasMore) return;
+    await _loadReportRecords(reset: false);
+  }
+
   String _formatDate(DateTime date) {
     final day = date.day.toString().padLeft(2, '0');
     final month = date.month.toString().padLeft(2, '0');
