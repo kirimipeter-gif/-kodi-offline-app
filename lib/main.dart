@@ -3979,11 +3979,9 @@ class AdminProfileScreen extends StatelessWidget {
               subtitle: const Text('Update your administrator password'),
               trailing: const Icon(Icons.chevron_right),
               onTap: () {
-                Navigator.push(
+                Navigator.restorablePush<void>(
                   context,
-                  MaterialPageRoute(
-                    builder: (_) => const AdminChangePasswordScreen(),
-                  ),
+                  _adminChangePasswordRouteBuilder,
                 );
               },
             ),
@@ -4124,6 +4122,15 @@ class _AdminProfilePictureScreenState
   }
 }
 
+@pragma('vm:entry-point')
+Route<void> _adminChangePasswordRouteBuilder(
+  BuildContext context,
+  Object? arguments,
+) {
+  return MaterialPageRoute<void>(
+    builder: (_) => const AdminChangePasswordScreen(),
+  );
+}
 
 class AdminChangePasswordScreen extends StatefulWidget {
   const AdminChangePasswordScreen({super.key});
