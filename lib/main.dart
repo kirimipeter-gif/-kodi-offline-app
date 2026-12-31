@@ -2682,11 +2682,12 @@ class _AdminScreenState extends State<AdminScreen>
             title: Text(title),
             trailing: const Icon(Icons.chevron_right),
             onTap: () {
-              Navigator.push(
+              Navigator.restorablePush<void>(
                 context,
-                MaterialPageRoute(
-                  builder: (_) => AdminReportScreen(title: title),
-                ),
+                _adminReportRouteBuilder,
+                arguments: <String, Object?>{
+                  'title': title,
+                },
               );
             },
           ),
@@ -3120,6 +3121,19 @@ class _AdminScreenState extends State<AdminScreen>
   }
 }
 
+@pragma('vm:entry-point')
+Route<void> _adminReportRouteBuilder(
+  BuildContext context,
+  Object? arguments,
+) {
+  final args = arguments as Map<dynamic, dynamic>;
+
+  return MaterialPageRoute<void>(
+    builder: (_) => AdminReportScreen(
+      title: args['title'] as String,
+    ),
+  );
+}
 
 class AdminReportScreen extends StatefulWidget {
   final String title;
