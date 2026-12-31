@@ -3965,11 +3965,9 @@ class AdminProfileScreen extends StatelessWidget {
               subtitle: const Text('View or update your profile picture'),
               trailing: const Icon(Icons.chevron_right),
               onTap: () {
-                Navigator.push(
+                Navigator.restorablePush<void>(
                   context,
-                  MaterialPageRoute(
-                    builder: (_) => const AdminProfilePictureScreen(),
-                  ),
+                  _adminProfilePictureRouteBuilder,
                 );
               },
             ),
