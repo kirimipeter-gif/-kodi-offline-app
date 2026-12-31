@@ -3993,11 +3993,9 @@ class AdminProfileScreen extends StatelessWidget {
               subtitle: const Text('View your administrator account details'),
               trailing: const Icon(Icons.chevron_right),
               onTap: () {
-                Navigator.push(
+                Navigator.restorablePush<void>(
                   context,
-                  MaterialPageRoute(
-                    builder: (_) => const AdminAccountInformationScreen(),
-                  ),
+                  _adminAccountInformationRouteBuilder,
                 );
               },
             ),
@@ -4285,6 +4283,15 @@ class _AdminChangePasswordScreenState
   }
 }
 
+@pragma('vm:entry-point')
+Route<void> _adminAccountInformationRouteBuilder(
+  BuildContext context,
+  Object? arguments,
+) {
+  return MaterialPageRoute<void>(
+    builder: (_) => const AdminAccountInformationScreen(),
+  );
+}
 
 class AdminAccountInformationScreen extends StatefulWidget {
   const AdminAccountInformationScreen({super.key});
