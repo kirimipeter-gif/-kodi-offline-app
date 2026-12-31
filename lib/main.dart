@@ -4463,6 +4463,11 @@ class _MainScreenState extends State<MainScreen>
                 onPressed: _switch,
                 icon: const Icon(Icons.switch_account),
               ),
+            IconButton(
+              tooltip: 'Refresh',
+              onPressed: () => setState(() {}),
+              icon: const Icon(Icons.refresh),
+            ),
             PopupMenuButton<String>(
               onSelected: _menuAction,
               itemBuilder: (_) => const [
