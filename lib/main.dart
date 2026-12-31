@@ -2613,7 +2613,12 @@ class _AdminScreenState extends State<AdminScreen>
       canPop: false,
       onPopInvokedWithResult: (didPop, result) {
         if (didPop) return;
-        widget.onLogout();
+
+        if (tab != 0) {
+          setState(() => tab = 0);
+        } else {
+          widget.onLogout();
+        }
       },
       child: Scaffold(
         appBar: AppBar(
