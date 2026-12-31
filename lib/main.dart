@@ -3720,22 +3720,31 @@ class _AdminReportScreenState extends State<AdminReportScreen> {
                 ),
               ),
           ],
-          const SizedBox(height: 20),
-          OutlinedButton.icon(
-            onPressed: _downloadPdf,
-            icon: const Icon(Icons.download),
-            label: const Text('Download PDF'),
-          ),
-          const SizedBox(height: 10),
-          FilledButton.icon(
-            onPressed: _printReport,
-            style: FilledButton.styleFrom(
-              backgroundColor: orange,
-            ),
-            icon: const Icon(Icons.print),
-            label: const Text('Print Report'),
-          ),
         ],
+      ),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              OutlinedButton.icon(
+                onPressed: _downloadPdf,
+                icon: const Icon(Icons.download),
+                label: const Text('Download PDF'),
+              ),
+              const SizedBox(height: 10),
+              FilledButton.icon(
+                onPressed: _printReport,
+                style: FilledButton.styleFrom(
+                  backgroundColor: orange,
+                ),
+                icon: const Icon(Icons.print),
+                label: const Text('Print Report'),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
