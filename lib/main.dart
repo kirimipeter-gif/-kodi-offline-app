@@ -3764,6 +3764,16 @@ class _AdminReportScreenState extends State<AdminReportScreen> {
   }
 }
 
+@pragma('vm:entry-point')
+Route<void> _adminPersonalDetailsRouteBuilder(
+  BuildContext context,
+  Object? arguments,
+) {
+  return MaterialPageRoute<void>(
+    builder: (_) => const AdminPersonalDetailsScreen(),
+  );
+}
+
 class AdminPersonalDetailsScreen extends StatefulWidget {
   const AdminPersonalDetailsScreen({super.key});
 
@@ -3941,11 +3951,9 @@ class AdminProfileScreen extends StatelessWidget {
               subtitle: const Text('View and edit your personal details'),
               trailing: const Icon(Icons.chevron_right),
               onTap: () {
-                Navigator.push(
+                Navigator.restorablePush<void>(
                   context,
-                  MaterialPageRoute(
-                    builder: (_) => const AdminPersonalDetailsScreen(),
-                  ),
+                  _adminPersonalDetailsRouteBuilder,
                 );
               },
             ),
