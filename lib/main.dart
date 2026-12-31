@@ -4465,7 +4465,7 @@ class _MainScreenState extends State<MainScreen>
               ),
             IconButton(
               tooltip: 'Refresh',
-              onPressed: () => setState(() {}),
+              onPressed: _refreshPage,
               icon: const Icon(Icons.refresh),
             ),
             PopupMenuButton<String>(
