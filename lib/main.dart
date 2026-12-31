@@ -4012,6 +4012,16 @@ class AdminProfileScreen extends StatelessWidget {
   }
 }
 
+@pragma('vm:entry-point')
+Route<void> _adminProfilePictureRouteBuilder(
+  BuildContext context,
+  Object? arguments,
+) {
+  return MaterialPageRoute<void>(
+    builder: (_) => const AdminProfilePictureScreen(),
+  );
+}
+
 class AdminProfilePictureScreen extends StatefulWidget {
   const AdminProfilePictureScreen({super.key});
 
