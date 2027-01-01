@@ -4629,11 +4629,23 @@ class _MainScreenState extends State<MainScreen>
             ),
             PopupMenuButton<String>(
               onSelected: _menuAction,
-              itemBuilder: (_) => const [
-                PopupMenuItem(value: 'settings', child: Text('Settings')),
-                PopupMenuItem(value: 'version', child: Text('App version')),
-                PopupMenuItem(value: 'help', child: Text('Help & FAQs')),
-                PopupMenuItem(value: 'contact', child: Text('Contact us')),
+              itemBuilder: (menuContext) => [
+                PopupMenuItem(
+                  value: 'settings',
+                  child: Text(kodiText(menuContext, 'Settings', 'Mipangilio')),
+                ),
+                PopupMenuItem(
+                  value: 'version',
+                  child: Text(kodiText(menuContext, 'App version', 'Toleo la programu')),
+                ),
+                PopupMenuItem(
+                  value: 'help',
+                  child: Text(kodiText(menuContext, 'Help & FAQs', 'Msaada na Maswali')),
+                ),
+                PopupMenuItem(
+                  value: 'contact',
+                  child: Text(kodiText(menuContext, 'Contact us', 'Wasiliana nasi')),
+                ),
                 PopupMenuItem(value: 'about', child: Text('About KODI.')),
                 PopupMenuItem(value: 'notifications', child: Text('Notifications')),
                 PopupMenuItem(value: 'terms', child: Text('Terms & Conditions')),
