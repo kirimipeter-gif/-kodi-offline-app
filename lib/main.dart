@@ -4504,6 +4504,7 @@ class MainScreen extends StatefulWidget {
   final VoidCallback onLogout;
   final ValueChanged<Map<String, Object?>> onSwitch;
   final Future<void> Function(ThemeMode) onThemeChanged;
+  final Future<void> Function(String) onLanguageChanged;
 
   const MainScreen({
     super.key,
@@ -4511,6 +4512,7 @@ class MainScreen extends StatefulWidget {
     required this.onLogout,
     required this.onSwitch,
     required this.onThemeChanged,
+    required this.onLanguageChanged,
   });
 
   @override
