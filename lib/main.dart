@@ -5460,6 +5460,27 @@ class _MainScreenState extends State<MainScreen>
                   await _checkForUpdates();
                 },
               ),
+              const SizedBox(height: 8),
+              Center(
+                child: ElevatedButton.icon(
+                  onPressed: () {
+                    snack(
+                      c,
+                      'The KODI. WhatsApp Channel link will be added later.',
+                    );
+                  },
+                  icon: const Icon(Icons.search),
+                  label: const Text('Notifications'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: orange,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 24,
+                      vertical: 16,
+                    ),
+                  ),
+                ),
+              ),            
             ],
           ),
         ),
