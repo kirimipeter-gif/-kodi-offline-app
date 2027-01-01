@@ -1232,16 +1232,19 @@ class KodiApp extends StatefulWidget {
   State<KodiApp> createState() => _KodiAppState();
 }
 
+
 class _KodiAppState extends State<KodiApp> {
   ThemeMode themeMode = ThemeMode.system;
+  Locale appLocale = const Locale('en');
 
   @override
   void initState() {
     super.initState();
     _loadThemePreference();
+    _loadLanguagePreference();
   }
 
-   Future<void> _loadThemePreference() async {
+  Future<void> _loadThemePreference() async {
     await LocalStore.instance.ready;
     final preference = await LocalStore.instance.themePreference();
 
@@ -1277,11 +1280,40 @@ class _KodiAppState extends State<KodiApp> {
     });
   }
 
+  Future<void> _loadLanguagePreference() async {
+    await LocalStore.instance.ready;
+    final preference =
+        await LocalStore.instance.languagePreference();
+
+    if (!mounted) return;
+
+    setState(() {
+      appLocale = Locale(preference);
+    });
+  }
+
+  Future<void> _setLanguage(String language) async {
+    final preference = language == 'sw' ? 'sw' : 'en';
+
+    await LocalStore.instance.setLanguagePreference(preference);
+
+    if (!mounted) return;
+
+    setState(() {
+      appLocale = Locale(preference);
+    });
+  }
+
   @override
   Widget build(BuildContext context) => MaterialApp(
         debugShowCheckedModeBanner: false,
         title: 'KODI.',
         restorationScopeId: 'kodi_app',
+        locale: appLocale,
+        supportedLocales: const [
+          Locale('en'),
+          Locale('sw'),
+        ],
         theme: ThemeData(
           colorScheme: ColorScheme.fromSeed(seedColor: orange),
           scaffoldBackgroundColor: const Color(0xFFF7F7F7),
@@ -1303,6 +1335,7 @@ class _KodiAppState extends State<KodiApp> {
         themeMode: themeMode,
         home: _SessionRoot(onThemeChanged: _setThemeMode),
       );
+}
 }
 
 class KodiLoadingView extends StatelessWidget {
