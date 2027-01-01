@@ -928,18 +928,26 @@ Future<Map<String, Object?>?> login(
       limit: 1,
     );
 
-    if (rows.isEmpty) return 'light';
+    if (rows.isEmpty) return 'system';
 
     final value = rows.first['setting_value'] as String;
-    return value == 'dark' ? 'dark' : 'light';
+
+    if (value == 'dark' || value == 'light' || value == 'system') {
+      return value;
+    }
+
+    return 'system';
   }
 
   Future<void> setThemePreference(String value) async {
+    final preference =
+        value == 'dark' || value == 'light' ? value : 'system';
+
     await db.insert(
       'app_settings',
       {
         'setting_key': 'theme_mode',
-        'setting_value': value == 'dark' ? 'dark' : 'light',
+        'setting_value': preference,
       },
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
@@ -1183,7 +1191,7 @@ class KodiApp extends StatefulWidget {
 }
 
 class _KodiAppState extends State<KodiApp> {
-  ThemeMode themeMode = ThemeMode.light;
+  ThemeMode themeMode = ThemeMode.system;
 
   @override
   void initState() {
@@ -1191,22 +1199,34 @@ class _KodiAppState extends State<KodiApp> {
     _loadThemePreference();
   }
 
-  Future<void> _loadThemePreference() async {
+   Future<void> _loadThemePreference() async {
     await LocalStore.instance.ready;
     final preference = await LocalStore.instance.themePreference();
 
     if (!mounted) return;
 
     setState(() {
-      themeMode =
-          preference == 'dark' ? ThemeMode.dark : ThemeMode.light;
+      switch (preference) {
+        case 'dark':
+          themeMode = ThemeMode.dark;
+          break;
+        case 'light':
+          themeMode = ThemeMode.light;
+          break;
+        default:
+          themeMode = ThemeMode.system;
+      }
     });
   }
 
   Future<void> _setThemeMode(ThemeMode mode) async {
-    await LocalStore.instance.setThemePreference(
-      mode == ThemeMode.dark ? 'dark' : 'light',
-    );
+    final preference = switch (mode) {
+      ThemeMode.dark => 'dark',
+      ThemeMode.light => 'light',
+      ThemeMode.system => 'system',
+    };
+
+    await LocalStore.instance.setThemePreference(preference);
 
     if (!mounted) return;
 
