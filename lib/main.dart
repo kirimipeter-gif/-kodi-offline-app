@@ -953,6 +953,38 @@ Future<Map<String, Object?>?> login(
     );
   }
 
+  Future<String> languagePreference() async {
+    final rows = await db.query(
+      'app_settings',
+      where: 'setting_key=?',
+      whereArgs: ['language'],
+      limit: 1,
+    );
+
+    if (rows.isEmpty) return 'en';
+
+    final value = rows.first['setting_value'] as String;
+
+    if (value == 'en' || value == 'sw') {
+      return value;
+    }
+
+    return 'en';
+  }
+
+  Future<void> setLanguagePreference(String value) async {
+    final language = value == 'sw' ? 'sw' : 'en';
+
+    await db.insert(
+      'app_settings',
+      {
+        'setting_key': 'language',
+        'setting_value': language,
+      },
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+  
   Future<List<Map<String, Object?>>> rateHistory() {
     return db.query('rate_history', orderBy: 'changed_at DESC');
   }
