@@ -5167,6 +5167,30 @@ class _MainScreenState extends State<MainScreen>
                   await widget.onThemeChanged(ThemeMode.dark);
                 },
               ),
+              const SizedBox(height: 12),
+              const Text(
+                'Language',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                ),
+              ),
+              ListTile(
+                leading: const Icon(Icons.language),
+                title: const Text('English'),
+                onTap: () async {
+                  Navigator.pop(c);
+                  await widget.onLanguageChanged('en');
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.language),
+                title: const Text('Kiswahili'),
+                onTap: () async {
+                  Navigator.pop(c);
+                  await widget.onLanguageChanged('sw');
+                },
+              ),
             ],
           ),
         ),
