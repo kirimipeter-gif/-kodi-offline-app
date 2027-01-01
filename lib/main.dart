@@ -15,6 +15,16 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 
 const orange = Color(0xFFF47B20);
+String kodiText(
+  BuildContext context,
+  String english,
+  String kiswahili,
+) {
+  return Localizations.localeOf(context).languageCode == 'sw'
+      ? kiswahili
+      : english;
+}
+
 String _whatsAppNumber(String phone) {
   final digits = phone.replaceAll(RegExp(r'[^0-9]'), '');
 
