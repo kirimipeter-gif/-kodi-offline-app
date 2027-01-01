@@ -1232,7 +1232,6 @@ class KodiApp extends StatefulWidget {
   State<KodiApp> createState() => _KodiAppState();
 }
 
-
 class _KodiAppState extends State<KodiApp> {
   ThemeMode themeMode = ThemeMode.system;
   Locale appLocale = const Locale('en');
