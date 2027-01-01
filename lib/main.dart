@@ -5350,11 +5350,19 @@ class _MainScreenState extends State<MainScreen>
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                kodiText(c, 'Appearance', 'Mwonekano'),
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFE2C7),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  kodiText(c, 'Appearance', 'Mwonekano'),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
                 ),
               ),
               ListTile(
