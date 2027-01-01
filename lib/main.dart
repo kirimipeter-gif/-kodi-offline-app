@@ -2672,8 +2672,15 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
 
 class AdminScreen extends StatefulWidget {
   final VoidCallback onLogout;
+  final Future<void> Function(ThemeMode) onThemeChanged;
+  final Future<void> Function(String) onLanguageChanged;
 
-  const AdminScreen({super.key, required this.onLogout});
+  const AdminScreen({
+    super.key,
+    required this.onLogout,
+    required this.onThemeChanged,
+    required this.onLanguageChanged,
+  });
 
   @override
   State<AdminScreen> createState() => _AdminScreenState();
