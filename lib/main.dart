@@ -5053,13 +5053,21 @@ class _MainScreenState extends State<MainScreen>
           title: const Text('Settings'),
           content: Column(
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              const Text(
+                'Appearance',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                ),
+              ),
               ListTile(
-                leading: const Icon(Icons.dark_mode),
-                title: const Text('Dark Mode'),
+                leading: const Icon(Icons.brightness_auto),
+                title: const Text('System Default'),
                 onTap: () async {
                   Navigator.pop(c);
-                  await widget.onThemeChanged(ThemeMode.dark);
+                  await widget.onThemeChanged(ThemeMode.system);
                 },
               ),
               ListTile(
@@ -5068,6 +5076,14 @@ class _MainScreenState extends State<MainScreen>
                 onTap: () async {
                   Navigator.pop(c);
                   await widget.onThemeChanged(ThemeMode.light);
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.dark_mode),
+                title: const Text('Dark Mode'),
+                onTap: () async {
+                  Navigator.pop(c);
+                  await widget.onThemeChanged(ThemeMode.dark);
                 },
               ),
             ],
