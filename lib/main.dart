@@ -5131,21 +5131,23 @@ class _MainScreenState extends State<MainScreen>
       showDialog(
         context: context,
         builder: (c) => AlertDialog(
-          title: const Text('Settings'),
+          title: Text(kodiText(c, 'Settings', 'Mipangilio')),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Appearance',
-                style: TextStyle(
+              Text(
+                kodiText(c, 'Appearance', 'Mwonekano'),
+                style: const TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 16,
                 ),
               ),
               ListTile(
                 leading: const Icon(Icons.brightness_auto),
-                title: const Text('System Default'),
+                title: Text(
+                  kodiText(c, 'System Default', 'Chaguomsingi ya mfumo'),
+                ),
                 onTap: () async {
                   Navigator.pop(c);
                   await widget.onThemeChanged(ThemeMode.system);
@@ -5153,7 +5155,7 @@ class _MainScreenState extends State<MainScreen>
               ),
               ListTile(
                 leading: const Icon(Icons.light_mode),
-                title: const Text('Light Mode'),
+                title: Text(kodiText(c, 'Light Mode', 'Hali ya mwanga')),
                 onTap: () async {
                   Navigator.pop(c);
                   await widget.onThemeChanged(ThemeMode.light);
@@ -5161,16 +5163,16 @@ class _MainScreenState extends State<MainScreen>
               ),
               ListTile(
                 leading: const Icon(Icons.dark_mode),
-                title: const Text('Dark Mode'),
+                title: Text(kodiText(c, 'Dark Mode', 'Hali ya giza')),
                 onTap: () async {
                   Navigator.pop(c);
                   await widget.onThemeChanged(ThemeMode.dark);
                 },
               ),
               const SizedBox(height: 12),
-              const Text(
-                'Language',
-                style: TextStyle(
+              Text(
+                kodiText(c, 'Language', 'Lugha'),
+                style: const TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 16,
                 ),
