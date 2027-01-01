@@ -15,6 +15,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 
 const orange = Color(0xFFF47B20);
+const String kodiAppVersion = '1.0.0';
 String kodiText(
   BuildContext context,
   String english,
@@ -5137,7 +5138,178 @@ class _MainScreenState extends State<MainScreen>
       },
     );
   }
+  Future<void> _checkForUpdates() async {
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => AlertDialog(
+        content: Row(
+          children: [
+            const CircularProgressIndicator(),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Text(
+                kodiText(
+                  dialogContext,
+                  'Checking for updates...',
+                  'Inatafuta masasisho...',
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
 
+    final client = HttpClient()
+      ..connectionTimeout = const Duration(seconds: 15);
+
+    Map<String, dynamic>? release;
+    bool noRelease = false;
+
+    try {
+      final request = await client.getUrl(
+        Uri.parse(
+          'https://api.github.com/repos/'
+          'kirimipeter-gif/-kodi-offline-app/releases/latest',
+        ),
+      );
+
+      request.headers.set(
+        HttpHeaders.acceptHeader,
+        'application/vnd.github+json',
+      );
+      request.headers.set(
+        HttpHeaders.userAgentHeader,
+        'KODI-Android-App',
+      );
+
+      final response = await request.close().timeout(
+        const Duration(seconds: 20),
+      );
+
+      if (response.statusCode == 404) {
+        noRelease = true;
+      } else if (response.statusCode != 200) {
+        throw HttpException('Update check failed.');
+      } else {
+        final body = await utf8.decoder.bind(response).join();
+
+        release = jsonDecode(body) as Map<String, dynamic>;
+      }
+    } catch (_) {
+      release = null;
+    } finally {
+      client.close(force: true);
+    }
+
+    if (!mounted) return;
+
+    Navigator.of(context, rootNavigator: true).pop();
+
+    if (release == null && !noRelease) {
+      snack(
+        context,
+        'Unable to check for updates. Please connect to the internet and try again.',
+      );
+      return;
+    }
+
+    if (noRelease || release == null) {
+      snack(context, 'No published update is available yet.');
+      return;
+    }
+
+    final latestVersion = (release['tag_name'] as String? ?? '')
+        .replaceFirst(RegExp(r'^[vV]'), '');
+
+    final currentParts = kodiAppVersion
+        .split('.')
+        .map((part) => int.tryParse(part) ?? 0)
+        .toList();
+
+    final latestParts = latestVersion
+        .split('.')
+        .map((part) => int.tryParse(part) ?? 0)
+        .toList();
+
+    bool updateAvailable = false;
+
+    for (int i = 0; i < currentParts.length || i < latestParts.length; i++) {
+      final current = i < currentParts.length ? currentParts[i] : 0;
+      final latest = i < latestParts.length ? latestParts[i] : 0;
+
+      if (latest > current) {
+        updateAvailable = true;
+        break;
+      }
+
+      if (latest < current) break;
+    }
+
+    final releaseUrl = release['html_url'] as String? ?? '';
+
+    String downloadUrl = releaseUrl;
+
+    final assets = release['assets'] as List<dynamic>? ?? [];
+
+    for (final asset in assets) {
+      if (asset is Map<String, dynamic>) {
+        final name = asset['name'] as String? ?? '';
+
+        if (name.toLowerCase().endsWith('.apk')) {
+          downloadUrl =
+              asset['browser_download_url'] as String? ?? releaseUrl;
+          break;
+        }
+      }
+    }
+
+    if (!mounted) return;
+
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(
+          updateAvailable
+              ? kodiText(
+                  dialogContext,
+                  'Update available',
+                  'Sasisho linapatikana',
+                )
+              : kodiText(
+                  dialogContext,
+                  'No update available',
+                  'Hakuna sasisho jipya',
+                ),
+        ),
+        content: Text(
+          updateAvailable
+              ? 'KODI. $latestVersion is available. '
+                  'Your version is $kodiAppVersion.'
+              : 'You are using the latest version of KODI.',
+        ),
+        actions: [
+          if (updateAvailable)
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialogContext);
+                launchUrl(
+                  Uri.parse(downloadUrl),
+                  mode: LaunchMode.externalApplication,
+                );
+              },
+              child: const Text('Download update'),
+            ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Close'),
+          ),
+        ],
+      ),
+    );
+  }
+  
   void _menuAction(String value) {
     if (value == 'settings') {
       showDialog(
