@@ -1487,7 +1487,11 @@ class _SessionRootState extends State<_SessionRoot>
         }
 
         if (user!['role'] == 'Administrator') {
-          return AdminScreen(onLogout: () => _setUser(null));
+          return AdminScreen(
+            onLogout: () => _setUser(null),
+            onThemeChanged: widget.onThemeChanged,
+            onLanguageChanged: widget.onLanguageChanged,
+          );
         }
 
         return MainScreen(
