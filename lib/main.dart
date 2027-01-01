@@ -5205,6 +5205,21 @@ class _MainScreenState extends State<MainScreen>
                   await widget.onLanguageChanged('sw');
                 },
               ),
+              const SizedBox(height: 12),
+              Text(
+                kodiText(c, 'App Information', 'Taarifa za Programu'),
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                ),
+              ),
+              ListTile(
+                leading: const Icon(Icons.info_outline),
+                title: Text(
+                  kodiText(c, 'App Version', 'Toleo la Programu'),
+                ),
+                subtitle: const Text('KODI. Offline • Version 1.0.0'),
+              ),              
             ],
           ),
         ),
