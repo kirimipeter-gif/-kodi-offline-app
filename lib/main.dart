@@ -5391,7 +5391,21 @@ class _MainScreenState extends State<MainScreen>
                   kodiText(c, 'App Version', 'Toleo la Programu'),
                 ),
                 subtitle: const Text('KODI. Offline • Version 1.0.0'),
-              ),              
+              ),
+              ListTile(
+                leading: const Icon(Icons.system_update),
+                title: Text(
+                  kodiText(
+                    c,
+                    'Check for Updates',
+                    'Angalia Masasisho',
+                  ),
+                ),
+                onTap: () async {
+                  Navigator.pop(c);
+                  await _checkForUpdates();
+                },
+              ),
             ],
           ),
         ),
