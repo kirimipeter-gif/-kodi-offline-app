@@ -2737,6 +2737,11 @@ class _AdminScreenState extends State<AdminScreen>
                 ),
           actions: [
             IconButton(
+              tooltip: 'Refresh',
+              onPressed: () => setState(() {}),
+              icon: const Icon(Icons.refresh),
+            ),
+            IconButton(
               tooltip: 'Lock administrator',
               onPressed: () => confirmLogout(context, widget.onLogout),
               icon: const Icon(Icons.lock),
