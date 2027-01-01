@@ -1332,9 +1332,11 @@ class _KodiAppState extends State<KodiApp> {
           useMaterial3: true,
         ),
         themeMode: themeMode,
-        home: _SessionRoot(onThemeChanged: _setThemeMode),
+        home: _SessionRoot(
+          onThemeChanged: _setThemeMode,
+          onLanguageChanged: _setLanguage,
+        ),
       );
-}
 }
 
 class KodiLoadingView extends StatelessWidget {
@@ -1373,9 +1375,11 @@ class KodiLoadingView extends StatelessWidget {
 
 class _SessionRoot extends StatefulWidget {
   final Future<void> Function(ThemeMode) onThemeChanged;
+  final Future<void> Function(String) onLanguageChanged;
 
   const _SessionRoot({
     required this.onThemeChanged,
+    required this.onLanguageChanged,
   });
 
   @override
@@ -1490,6 +1494,7 @@ class _SessionRootState extends State<_SessionRoot>
           onLogout: () => _setUser(null),
           onSwitch: _setUser,
           onThemeChanged: widget.onThemeChanged,
+          onLanguageChanged: widget.onLanguageChanged,
         );
       },
     );
