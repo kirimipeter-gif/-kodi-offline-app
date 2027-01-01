@@ -5311,6 +5311,36 @@ class _MainScreenState extends State<MainScreen>
   }
   
   void _menuAction(String value) {
+    if (value == 'notifications') {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (pageContext) => Scaffold(
+            body: Center(
+              child: ElevatedButton.icon(
+                onPressed: () {
+                  snack(
+                    pageContext,
+                    'The KODI. WhatsApp Channel link will be added later.',
+                  );
+                },
+                icon: const Icon(Icons.search),
+                label: const Text('Notifications'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: orange,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 16,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      return;
+    }
+    
     if (value == 'settings') {
       showDialog(
         context: context,
