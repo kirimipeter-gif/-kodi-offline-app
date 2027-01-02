@@ -4810,12 +4810,12 @@ class _MainScreenState extends State<MainScreen>
                 const SizedBox(height: 12),
                 Wrap(
                   spacing: 6,
-                  children: const [
+                  children: [
                     Text('Property, Town and Description'),
                     Text(
                       '(Optional)',
                       style: TextStyle(
-                        color: Colors.black54,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                         fontSize: 12,
                       ),
                     ),
