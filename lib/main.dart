@@ -1932,10 +1932,12 @@ class _AuthScreenState extends State<AuthScreen>
           ),
         ),
         const SizedBox(height: 8),
-        const Text(
+        Text(
           'Find your space directly from the owner.',
           textAlign: TextAlign.center,
-          style: TextStyle(color: Colors.black54),
+          style: TextStyle(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
         const SizedBox(height: 30),
         FilledButton.icon(
@@ -1979,20 +1981,20 @@ class _AuthScreenState extends State<AuthScreen>
           child: const Text('Create Account'),
         ),
         const SizedBox(height: 18),
-        const Text(
+        Text(
           'Explore properties without creating an account.',
           textAlign: TextAlign.center,
           style: TextStyle(
-            color: Colors.black54,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
             fontSize: 12,
           ),
         ),
         const SizedBox(height: 12),
-        const Text(
+        Text(
           'Offline mode • Accounts and listings stay on this device',
           textAlign: TextAlign.center,
           style: TextStyle(
-            color: Colors.black45,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
             fontSize: 12,
           ),
         ),
@@ -2015,9 +2017,11 @@ class _AuthScreenState extends State<AuthScreen>
           ),
         ),
         const SizedBox(height: 6),
-        const Text(
+        Text(
           'Welcome back to KODI.',
-          style: TextStyle(color: Colors.black54),
+          style: TextStyle(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
         const SizedBox(height: 22),
         TextField(
@@ -2077,9 +2081,11 @@ class _AuthScreenState extends State<AuthScreen>
           ),
         ),
         const SizedBox(height: 6),
-        const Text(
+        Text(
           'Join the direct-owner rental marketplace.',
-          style: TextStyle(color: Colors.black54),
+          style: TextStyle(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
         const SizedBox(height: 22),
         Center(
@@ -2209,20 +2215,20 @@ class _AuthScreenState extends State<AuthScreen>
           ),
         ),
         const SizedBox(height: 16),
-        const Text(
+        Text(
           'Password recovery requires an internet connection.',
           textAlign: TextAlign.center,
           style: TextStyle(
-            color: Colors.black54,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
             fontSize: 15,
           ),
         ),
         const SizedBox(height: 12),
-        const Text(
+        Text(
           'This feature will be available in the online version of KODI. Your password cannot be reset in offline mode.',
           textAlign: TextAlign.center,
           style: TextStyle(
-            color: Colors.black54,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
             fontSize: 14,
           ),
         ),
